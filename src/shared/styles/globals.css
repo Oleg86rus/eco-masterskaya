@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@config "../../../tailwind.config.ts";
+
+/* ============================================
+   ЭКО-МАСТЕРСКАЯ — Design Tokens (FSD shared)
+   ============================================ */
+
+:root {
+  /* Brand */
+  --color-primary: #2F5D45;
+  --color-primary-hover: #3E7A5A;
+  --color-primary-light: #5C9B75;
+
+  /* Surfaces */
+  --color-cream: #FBF0DF;
+  --color-cream-light: #FFF8EE;
+  --color-surface: #FFFFFF;
+  --color-wood: #3A2F2A;
+
+  /* Text */
+  --color-text: #2C2A28;
+  --color-text-secondary: #5C5652;
+  --color-text-on-primary: #FFFFFF;
+
+  /* Borders */
+  --color-border: #E8DFD0;
+  --color-accent: #C4A574;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+@theme inline {
+  /* Colors — дают утилиты bg-primary, text-text-secondary, border-border и т.д. */
+  --color-background: var(--color-cream);
+  --color-foreground: var(--color-text);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-light: var(--color-primary-light);
+  --color-cream: var(--color-cream);
+  --color-cream-light: var(--color-cream-light);
+  --color-surface: var(--color-surface);
+  --color-wood: var(--color-wood);
+  --color-text: var(--color-text);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-on-primary: var(--color-text-on-primary);
+  --color-border: var(--color-border);
+  --color-accent: var(--color-accent);
+
+  /* Font */
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-soft: 0 2px 8px rgba(44, 42, 40, 0.06);
+  --shadow-card: 0 4px 16px rgba(47, 93, 69, 0.08);
+
+  /* Spacing extras (поверх стандартной шкалы) */
+  --spacing-18: 4.5rem;
+  --spacing-22: 5.5rem;
+}
+
+/* Base */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-text);
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Prevent overflow on mobile */
+img, svg, video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Utility: truncate long words */
+.break-words {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+
+/* ——— Лаконичные hover / focus (в духе спокойного «маслодела») ——— */
+@layer utilities {
+  .ui-card-hover {
+    @apply transition-all duration-300 ease-out;
+  }
+  .ui-card-hover:hover {
+    @apply -translate-y-0.5 shadow-md;
+  }
+  .ui-link-underline {
+    @apply relative;
+  }
+  .ui-link-underline::after {
+    content: "";
+    @apply absolute left-0 -bottom-0.5 h-px w-0 bg-current transition-all duration-300;
+  }
+  .ui-link-underline:hover::after {
+    @apply w-full;
+  }
+}
+
+/* Карточки каталога / кнопок primary — лёгкий scale без «прыжка» */
+a.group:hover img,
+.group:hover .group-hover\:scale-105 {
+  transform: scale(1.03);
+}
+.group img {
+  transition: transform 0.4s ease;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-primary, #1B5E3B);
+  outline-offset: 2px;
+}

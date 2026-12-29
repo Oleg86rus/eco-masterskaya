@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" fill="none">
+  <rect width="800" height="800" fill="#F7F3EB"/>
+  <circle cx="400" cy="360" r="120" fill="#E8E0D4"/>
+  <path d="M280 520c40-60 120-90 240-90s200 30 240 90" stroke="#D4C9B8" stroke-width="24" stroke-linecap="round" fill="none"/>
+  <circle cx="400" cy="340" r="48" fill="#C5B8A5"/>
+  <text x="400" y="620" text-anchor="middle" font-family="system-ui,sans-serif" font-size="28" fill="#9A8B78">Эко-мастерская</text>
+</svg>

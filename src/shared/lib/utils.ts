@@ -1,0 +1,10 @@
+/**
+ * Shared utilities
+ */
+export function cn(...classes: Array<string | false | null | undefined>) {
+  return classes.filter(Boolean).join(" ");
+}
+
+export function formatPrice(value: number) {
+  return value.toLocaleString("ru-RU") + " ₽";
+}

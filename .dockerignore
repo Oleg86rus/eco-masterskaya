@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+*.md
+.env
+.env.local
+server/node_modules
+server/uploads
+deploy/certbot

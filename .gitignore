@@ -1,0 +1,63 @@
+# ===== Dependencies =====
+node_modules/
+server/node_modules/
+.pnp
+.pnp.js
+.yarn/
+!.yarn/patches
+!.yarn/plugins
+
+# ===== Next.js / build =====
+.next/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+
+# ===== Environment & secrets (НИКОГДА не коммитить) =====
+.env
+.env.*
+!.env.example
+!.env.local.example
+!.env.production.example
+
+# ===== Deploy =====
+deploy/certbot/www/*
+!deploy/certbot/www/.gitkeep
+deploy/letsencrypt/*
+!deploy/letsencrypt/.gitkeep
+deploy/nginx.ssl.generated.conf
+deploy/nginx.host.ssl.generated.conf
+server/.env
+server/.env.*
+!server/.env.example
+
+# ===== Uploads (файлы пользователей) =====
+server/uploads/*
+!server/uploads/.gitkeep
+
+# ===== Logs & OS / IDE =====
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ===== Certificates (optional; if private keep ignored) =====
+# server/certs/*.pem
+# Публичные CA-сертификаты для MAX можно коммитить — они не секрет.
+
+# ===== Test / cache =====
+.turbo/
+.cache/
+*.log
+
+# ===== Misc =====
+*.local
+.vercel

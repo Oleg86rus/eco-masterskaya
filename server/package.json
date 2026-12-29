@@ -1,0 +1,28 @@
+{
+  "name": "eco-masterskaya-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API сервер Эко-мастерской (Node.js + MongoDB)",
+  "main": "src/index.js",
+  "scripts": {
+    "dev": "NODE_EXTRA_CA_CERTS=./certs/russian_trusted_ca_bundle.pem node --watch --watch-path=./src src/index.js",
+    "start": "NODE_EXTRA_CA_CERTS=./certs/russian_trusted_ca_bundle.pem node src/index.js",
+    "seed": "node src/seed.js",
+    "test:max": "NODE_EXTRA_CA_CERTS=./certs/russian_trusted_ca_bundle.pem node src/test-max.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.9.3",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^11.4.1",
+    "sharp": "^0.33.5"
+  }
+}
