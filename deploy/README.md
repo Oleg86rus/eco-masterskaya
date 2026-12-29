@@ -6,7 +6,7 @@
 
 - Docker: `./deploy/deploy.sh`
 - PM2 на сервере: `./deploy/pm2.sh`
-- HTTPS: `./deploy/enable-ssl.sh ваш-домен.ru` или с флагом `--host`
+- HTTPS: `./deploy/enable-ssl.sh эко-мастерская.рф` или с флагом `--host`
 - Продление: `./deploy/renew-ssl.sh`
 
 ## Файлы

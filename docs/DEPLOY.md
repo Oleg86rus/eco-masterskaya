@@ -103,10 +103,10 @@ cp server/.env.example server/.env
 
 | Переменная | Пример | Зачем |
 |---|---|---|
-| `NEXT_PUBLIC_SITE_URL` | `https://eko-masterskaya.ru` | адрес сайта, SEO |
-| `NEXT_PUBLIC_API_URL` | `https://eko-masterskaya.ru/api` | откуда браузер берёт каталог |
-| `CLIENT_URL` | `https://eko-masterskaya.ru` | CORS на API |
-| `PUBLIC_URL` | `https://eko-masterskaya.ru` | ссылки на загруженные фото |
+| `NEXT_PUBLIC_SITE_URL` | `https://эко-мастерская.рф` | адрес сайта, SEO |
+| `NEXT_PUBLIC_API_URL` | `https://эко-мастерская.рф/api` | откуда браузер берёт каталог |
+| `CLIENT_URL` | `https://эко-мастерская.рф` | CORS на API |
+| `PUBLIC_URL` | `https://эко-мастерская.рф` | ссылки на загруженные фото |
 | `MONGO_INITDB_ROOT_USERNAME` | `eco` | пользователь MongoDB |
 | `MONGO_INITDB_ROOT_PASSWORD` | случайная строка | пароль MongoDB, `openssl rand -hex 24` |
 | `MONGODB_URI` | `mongodb://eco:пароль@mongo:27017/eco_masterskaya?authSource=admin` | база. В Docker хост называется `mongo` |
@@ -133,8 +133,8 @@ HOST=127.0.0.1
 TRUST_PROXY=1
 PORT=4000
 MONGODB_URI=mongodb://eco:пароль@127.0.0.1:27017/eco_masterskaya?authSource=admin
-CLIENT_URL=https://eko-masterskaya.ru
-PUBLIC_URL=https://eko-masterskaya.ru
+CLIENT_URL=https://эко-мастерская.рф
+PUBLIC_URL=https://эко-мастерская.рф
 ```
 
 `HOST=127.0.0.1` нужен, чтобы API не был доступен снаружи в обход nginx.
@@ -269,12 +269,12 @@ pm2 restart eco-web
 
 Прод без HTTPS не оставляйте: браузер ограничивает формы и вход.
 
-Let's Encrypt выпускает сертификат только на зарегистрированный домен. На `localhost` и на голый IP сертификат не выдаётся. Сейчас в шаблоне стоит `eko-masterskaya.ru`: перед выпуском этот домен нужно зарегистрировать и направить A-записью на IP сервера.
+Let's Encrypt выпускает сертификат только на зарегистрированный домен. На `localhost` и на голый IP сертификат не выдаётся. В шаблоне стоит `эко-мастерская.рф`: A-запись этого домена должна смотреть на IP сервера. Для сертификата и nginx скрипт сам переводит имя в технический вид `xn----8sbatwdlowicj0lrb.xn--p1ai`.
 
 Порядок:
 
 1. Домен куплен, в DNS есть A-запись на сервер
-2. Сайт уже открывается по `http://ваш-домен`
+2. Сайт уже открывается по `http://эко-мастерская.рф`
 3. Открыты порты 80 и 443
 4. Запуск выпуска
 
@@ -284,13 +284,13 @@ Docker, на самом сервере:
 # DOMAIN и SSL_EMAIL можно взять из .env
 ./deploy/enable-ssl.sh
 # или явно:
-./deploy/enable-ssl.sh ваш-домен.ru
+./deploy/enable-ssl.sh эко-мастерская.рф
 ```
 
 PM2:
 
 ```bash
-./deploy/enable-ssl.sh ваш-домен.ru --host
+./deploy/enable-ssl.sh эко-мастерская.рф --host
 ```
 
 Скрипт проверяет DNS, выпускает сертификат и переключает nginx на HTTPS. Если `www` ещё не указывает на сервер, в сертификат попадёт только основной домен.
@@ -299,9 +299,9 @@ PM2:
 
 После сертификата:
 
-1. В `.env` и при PM2 ещё в `server/.env` замените `http://` на `https://ваш-домен`
+1. В `.env` и при PM2 ещё в `server/.env` замените `http://` на `https://эко-мастерская.рф`
 2. Пересоберите сайт: `./deploy/deploy.sh` или `./deploy/pm2.sh`
-3. Откройте `https://ваш-домен` и проверьте вход в админку
+3. Откройте `https://эко-мастерская.рф` и проверьте вход в админку
 
 Продление:
 
