@@ -15,8 +15,10 @@ import { firstError, validateName, validatePhone } from "@/shared/lib/field-vali
 export default function CartPage() {
   const { items, total, updateQuantity, removeItem, clear } = useCart();
   const { user, token } = useAuth();
-  const [name, setName] = useState(user?.name ?? "");
-  const [phone, setPhone] = useState(user?.phone ?? "");
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const [phoneDraft, setPhoneDraft] = useState<string | null>(null);
+  const name = nameDraft ?? user?.name ?? "";
+  const phone = phoneDraft ?? user?.phone ?? "";
   const [comment, setComment] = useState("");
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -135,7 +137,7 @@ export default function CartPage() {
               <input
                 value={name}
                 onChange={(e) => {
-                  setName(e.target.value);
+                  setNameDraft(e.target.value);
                   setFieldErrors((prev) => ({ ...prev, name: undefined }));
                 }}
                 placeholder="Ваше имя *"
@@ -150,7 +152,7 @@ export default function CartPage() {
               <input
                 value={phone}
                 onChange={(e) => {
-                  setPhone(e.target.value);
+                  setPhoneDraft(e.target.value);
                   setFieldErrors((prev) => ({ ...prev, phone: undefined }));
                 }}
                 placeholder="Телефон +7 900 000-00-00 *"

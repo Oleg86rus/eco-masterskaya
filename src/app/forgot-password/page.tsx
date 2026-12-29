@@ -15,6 +15,7 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [resetUrl, setResetUrl] = useState("");
+  const [delivery, setDelivery] = useState("");
   const [pending, setPending] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -22,6 +23,7 @@ export default function ForgotPasswordPage() {
     setError("");
     setMessage("");
     setResetUrl("");
+    setDelivery("");
     const nextEmailError = validateEmail(email);
     setEmailError(nextEmailError ?? "");
     if (nextEmailError) return;
@@ -31,6 +33,7 @@ export default function ForgotPasswordPage() {
       const res = await forgotPasswordApi(email);
       setMessage(res.message);
       if (res.resetUrl) setResetUrl(res.resetUrl);
+      if (res.delivery) setDelivery(res.delivery);
     } catch (err) {
       const messageText = err instanceof ApiError ? err.message : "Не удалось отправить запрос";
       if (messageText.includes("email")) {
@@ -73,7 +76,9 @@ export default function ForgotPasswordPage() {
         {message && <p className="text-sm text-primary">{message}</p>}
         {resetUrl && (
           <p className="text-sm break-all">
-            Почта на сервере пока не настроена. Откройте ссылку для нового пароля:{" "}
+            {delivery === "send_failed"
+              ? "Письмо не отправилось. Откройте ссылку для нового пароля:"
+              : "Почта на сервере пока не настроена. Откройте ссылку для нового пароля:"}{" "}
             <Link href={resetUrl.replace(/^https?:\/\/[^/]+/, "")} className="text-primary underline">
               задать новый пароль
             </Link>

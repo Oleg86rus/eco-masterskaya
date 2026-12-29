@@ -2,13 +2,23 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { SITE_NAME, CONTACTS } from "@/shared/lib/constants";
 import { cn } from "@/shared/lib/utils";
 import { useCart } from "@/features/cart/model/cart-context";
 import { useAuth } from "@/features/auth/model/auth-context";
 import { useFavorites } from "@/features/favorites/model/favorites-context";
+
+function subscribeMounted() {
+  return () => {};
+}
+function getMountedClient() {
+  return true;
+}
+function getMountedServer() {
+  return false;
+}
 
 const links = [
   { href: "/products", label: "Продукция" },
@@ -149,15 +159,24 @@ function CountBadge({ count }: { count: number }) {
 }
 
 export function Header() {
-  const [open, setOpen] = useState(false);
+  const [menuPath, setMenuPath] = useState<string | null>(null);
   const pathname = usePathname();
+  const open = menuPath === pathname;
+  const setOpen = (next: boolean | ((value: boolean) => boolean)) => {
+    setMenuPath((current) => {
+      const isOpen = current === pathname;
+      const value = typeof next === "function" ? next(isOpen) : next;
+      return value ? pathname : null;
+    });
+  };
+  const ready = useSyncExternalStore(subscribeMounted, getMountedClient, getMountedServer);
   const { count } = useCart();
   const { count: favCount } = useFavorites();
-  const { user, isAdmin, logout } = useAuth();
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
+  const { user, isAdmin, logout, loading: authLoading } = useAuth();
+  const cartCount = ready ? count : 0;
+  const favoritesCount = ready ? favCount : 0;
+  const headerUser = ready && !authLoading ? user : null;
+  const headerAdmin = Boolean(headerUser && isAdmin);
 
   return (
     <header className="sticky top-0 z-50 bg-cream/95 backdrop-blur border-b border-border/70">
@@ -193,8 +212,8 @@ export function Header() {
             className="relative text-sm font-medium hover:text-primary whitespace-nowrap"
           >
             Избранное
-            {favCount > 0 && (
-              <span className="ml-1 text-primary font-semibold">({favCount})</span>
+            {favoritesCount > 0 && (
+              <span className="ml-1 text-primary font-semibold">({favoritesCount})</span>
             )}
           </Link>
           <Link
@@ -202,23 +221,27 @@ export function Header() {
             className="relative text-sm font-medium bg-primary text-white px-4 py-2 rounded-[10px] hover:bg-primary-hover transition-colors whitespace-nowrap"
           >
             Корзина
-            {count > 0 && (
+            {cartCount > 0 && (
               <span className="absolute -top-2 -right-2 bg-white text-primary text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center border border-primary">
-                {count > 9 ? "9+" : count}
+                {cartCount > 9 ? "9+" : cartCount}
               </span>
             )}
           </Link>
-          {user ? (
+          {headerUser ? (
             <>
-              <Link href="/cabinet" className="text-sm font-medium hover:text-primary">
-                {user.name}
+              <Link
+                href="/cabinet"
+                className="text-sm font-medium hover:text-primary max-w-[8.5rem] truncate inline-block"
+                title={headerUser.name}
+              >
+                {headerUser.name}
               </Link>
-              {isAdmin && (
-                <Link href="/admin" className="text-sm font-medium text-primary">
+              {headerAdmin && (
+                <Link href="/admin" className="text-sm font-medium text-primary whitespace-nowrap">
                   Админка
                 </Link>
               )}
-              <button onClick={logout} className="text-sm text-text-secondary hover:text-primary">
+              <button onClick={logout} className="text-sm text-text-secondary hover:text-primary whitespace-nowrap">
                 Выйти
               </button>
             </>
@@ -232,19 +255,19 @@ export function Header() {
         <div className="lg:hidden flex items-center shrink-0">
           <Link
             href="/favorites"
-            aria-label={favCount > 0 ? `Избранное, ${favCount}` : "Избранное"}
+            aria-label={favoritesCount > 0 ? `Избранное, ${favoritesCount}` : "Избранное"}
             className="relative p-2 text-text"
           >
             <HeartIcon />
-            <CountBadge count={favCount} />
+            <CountBadge count={favoritesCount} />
           </Link>
           <Link
             href="/cart"
-            aria-label={count > 0 ? `Корзина, ${count}` : "Корзина"}
+            aria-label={cartCount > 0 ? `Корзина, ${cartCount}` : "Корзина"}
             className="relative p-2 text-text"
           >
             <CartIcon />
-            <CountBadge count={count} />
+            <CountBadge count={cartCount} />
           </Link>
           <button
             type="button"
@@ -280,24 +303,24 @@ export function Header() {
               onClick={() => setOpen(false)}
               className="py-2.5 text-[15px] font-medium"
             >
-              Избранное {favCount > 0 ? `(${favCount})` : ""}
+              Избранное {favoritesCount > 0 ? `(${favoritesCount})` : ""}
             </Link>
             <Link
               href="/cart"
               onClick={() => setOpen(false)}
               className="py-2.5 text-[15px] font-medium text-primary"
             >
-              Корзина {count > 0 ? `(${count})` : ""}
+              Корзина {cartCount > 0 ? `(${cartCount})` : ""}
             </Link>
             <WriteMenu compact onChoose={() => setOpen(false)} />
           </div>
           <div className="mt-1 pt-1 border-t border-border flex flex-col">
-            {user ? (
+            {headerUser ? (
               <>
                 <Link href="/cabinet" onClick={() => setOpen(false)} className="py-2.5 text-[15px] font-medium">
-                  Кабинет — {user.name}
+                  Кабинет — {headerUser.name}
                 </Link>
-                {isAdmin && (
+                {headerAdmin && (
                   <Link href="/admin" onClick={() => setOpen(false)} className="py-2.5 text-[15px] font-medium text-primary">
                     Админка
                   </Link>

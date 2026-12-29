@@ -81,10 +81,13 @@ body {
   overflow-x: hidden;
 }
 
-/* Prevent overflow on mobile */
+/* Prevent overflow on mobile. height:auto ломает карточки с h-full. */
 img, svg, video {
   max-width: 100%;
-  height: auto;
+}
+img.h-full,
+video.h-full {
+  height: 100%;
 }
 
 /* Utility: truncate long words */

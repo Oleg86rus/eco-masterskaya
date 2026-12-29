@@ -107,7 +107,7 @@ async function forgotPassword(req, res) {
           if (process.env.NODE_ENV !== "production") {
             console.warn("[auth] SMTP не настроен, ссылка восстановления:", resetUrl);
             payload.resetUrl = resetUrl;
-            payload.delivery = "dev-link";
+            payload.delivery = "smtp_not_configured";
           } else {
             console.warn("[auth] SMTP не настроен, письмо восстановления не отправлено");
           }
@@ -118,7 +118,7 @@ async function forgotPassword(req, res) {
         console.error("[auth] не удалось отправить письмо восстановления:", mailError.message);
         if (process.env.NODE_ENV !== "production") {
           payload.resetUrl = resetUrl;
-          payload.delivery = "dev-link";
+          payload.delivery = "send_failed";
         }
       }
     }
