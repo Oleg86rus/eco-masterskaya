@@ -34,8 +34,10 @@ export const PRODUCT_IMAGES: Record<string, string[]> = {
   makovoe: ["/products/makovoe.jpg"],
   "semyan-chia": ["/products/semyan-chia.jpg"],
   "pryanyy-ryzhik": ["/products/pryanyy-ryzhik.jpg"],
-  "muka-rozh": ["/products/rozh.jpg"],
 };
+
+const FLOUR_IMAGE = "/images/flour.jpg";
+const CAKE_IMAGE = "/images/cake.jpg";
 
 /**
  * Кадрирование в квадрате: object-[X_Y].
@@ -43,6 +45,7 @@ export const PRODUCT_IMAGES: Record<string, string[]> = {
  */
 export const PRODUCT_IMAGE_FIT: Record<string, string> = {
   kokosovoe: "object-cover object-[62%_60%]",
+  kakao: "object-cover object-[center_58%]",
   "ferment-antiparasitic": "object-cover object-[center_46%]",
   marselskoe: "object-cover object-[40%_58%]",
   shokoladnoe: "object-cover object-[center_54%]",
@@ -54,7 +57,13 @@ export const PRODUCT_IMAGE_FIT: Record<string, string> = {
   "batter-doterra": "object-cover object-[center_48%]",
 };
 
-export function getProductImages(slug: string, fallback?: string[]): string[] {
+export function getProductImages(
+  slug: string,
+  fallback?: string[],
+  categorySlug?: string
+): string[] {
+  if (categorySlug === "flour" || slug.startsWith("muka-")) return [FLOUR_IMAGE];
+  if (categorySlug === "cake" || slug.startsWith("zhmyh-")) return [CAKE_IMAGE];
   const mapped = PRODUCT_IMAGES[slug];
   if (mapped?.length) return mapped;
   return fallback?.length ? fallback : [];

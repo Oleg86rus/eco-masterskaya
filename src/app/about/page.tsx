@@ -32,6 +32,13 @@ export default function AboutPage() {
       <Breadcrumbs items={[{ label: "О нас" }]} />
       <h1 className="text-2xl sm:text-3xl font-semibold mb-6 break-words">О мастерской</h1>
 
+      <div className="mb-6 rounded-[16px] border border-primary/20 bg-cream px-4 py-4 sm:px-5">
+        <p className="text-xs sm:text-sm font-medium text-primary mb-1">Семейное маслоделие</p>
+        <p className="text-lg sm:text-xl font-semibold text-text break-words">
+          Мы в маслоделии с 2021 года
+        </p>
+      </div>
+
       <div className="space-y-5 text-text-secondary leading-relaxed break-words">
         <p className="text-base sm:text-lg text-text">
           <strong className="text-primary">Эко-мастерская</strong> — семейное производство
@@ -71,7 +78,7 @@ export default function AboutPage() {
         <ul className="list-disc pl-5 space-y-2">
           <li>
             <strong className="text-text">Сыродавленные масла</strong> — бережный механический отжим в бочонке
-            при комнатной температуре, без предварительного нагрева, рафинации и контакта с металлом.
+            при регулируемой температуре в помещении, до 20 градусов, без предварительного нагрева, рафинации и контакта с металлом.
             (семена, орехи, ядра).
           </li>
           <li>

@@ -14,13 +14,14 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { VkEmbed } from "@/shared/ui/VkEmbed";
 import { MAIN_PRESS_VIDEO, VK_CLIPS } from "@/shared/lib/product-videos";
 import { getBanyaServiceImage } from "@/shared/lib/banya-images";
+import { banyaPricePrefix } from "@/shared/lib/banya-description";
 import { SafeImg } from "@/shared/ui/ProductImage";
 
 
 const CATEGORY_IMAGES: Record<string, string> = {
   oils: "/images/oils.jpg",
   soap: "/images/soap.jpg",
-  butters: "/images/butter-texture.jpg",
+  butters: "/products/batter.jpg",
   flour: "/images/flour.jpg",
   cake: "/images/cake.jpg",
   drinks: "/images/drinks.jpg",
@@ -154,7 +155,12 @@ export default function HomePageClient() {
                   <h3 className="text-base sm:text-lg font-semibold mb-2 break-words">{service.name}</h3>
                   <p className="text-sm text-text-secondary mb-4">{service.duration}</p>
                   <div className="mt-auto">
-                    <PriceTag price={service.price} discountPercent={service.discountPercent} />
+                    <PriceTag
+                      price={service.price}
+                      discountPercent={service.discountPercent}
+                      masterPrice={service.masterPrice}
+                      prefix={banyaPricePrefix(service.slug)}
+                    />
                   </div>
                 </div>
               </Link>
@@ -177,7 +183,7 @@ export default function HomePageClient() {
             Как мы отжимаем
           </h2>
           <p className="text-center text-text-secondary mb-8 max-w-2xl mx-auto text-sm sm:text-base">
-            Бережный механический отжим в бочонке при комнатной температуре — без предварительного нагрева и без контакта с металлом.
+            Бережный механический отжим в бочонке при регулируемой температуре в помещении, до 20 градусов — без предварительного нагрева и без контакта с металлом.
           </p>
           <div className="grid md:grid-cols-2 gap-8 md:gap-10 items-center">
             <VkEmbed
@@ -192,7 +198,7 @@ export default function HomePageClient() {
               </li>
               <li className="flex gap-3">
                 <span className="text-primary font-semibold shrink-0">2.</span>
-                <span>Давим в бочонке на гидравлическом прессе при комнатной температуре — не на шнеке.</span>
+                <span>Давим в бочонке на гидравлическом прессе при регулируемой температуре в помещении, до 20 градусов — не на шнеке.</span>
               </li>
               <li className="flex gap-3">
                 <span className="text-primary font-semibold shrink-0">3.</span>
@@ -287,7 +293,7 @@ export default function HomePageClient() {
                 или из свежего наличия.
               </p>
               <ul className="space-y-2 text-sm text-text-secondary">
-                <li>• Сыродавленное масло — отжим в бочонке при комнатной температуре</li>
+                <li>• Сыродавленное масло — отжим в бочонке при регулируемой температуре в помещении, до 20 градусов</li>
                 <li>• Натуральное мыло и баттеры ручной работы</li>
                 <li>• Парение как спокойный ритуал</li>
               </ul>

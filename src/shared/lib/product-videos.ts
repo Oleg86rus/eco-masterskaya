@@ -35,7 +35,7 @@ export const VK_CLIPS: VkClip[] = [
   clip("456239130", "Миндальное масло", "mindalnoe"),
   clip("456239128", "Амарантовое масло", "amarantovoe"),
   clip("456239125", "Масло виноградной косточки", "vinogradnoy-kostochki"),
-  clip("456239111", "Какао-масло"),
+  clip("456239111", "Какао-масло", "kakao"),
   clip("456239116", "Сбор кедровой шишки", "kedrovoe-mestnoe"),
   clip("456239081", "Масло семян шиповника", "semyan-shipovnika"),
   clip("456239078", "Конопляное масло", "konoplyanoe"),

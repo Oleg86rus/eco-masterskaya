@@ -33,7 +33,7 @@ export const FLOUR_WEIGHTS = [250, 500, 1000] as const;
 export const DRINK_VOLUMES = [500, 1000, 1500] as const;
 
 export const CATEGORIES: Category[] = [
-  { id: "oils", slug: "oils", name: "Масла", description: "Сыродавленные масла — отжим в бочонке при комнатной температуре" },
+  { id: "oils", slug: "oils", name: "Масла", description: "Сыродавленные масла — отжим в бочонке при регулируемой температуре в помещении, до 20 градусов" },
   { id: "soap", slug: "soap", name: "Мыло", description: "Натуральное мыло ручной работы" },
   { id: "butters", slug: "butters", name: "Баттеры", description: "Натуральные баттеры" },
   { id: "flour", slug: "flour", name: "Мука", description: "Мука из жмыха масел" },
@@ -67,10 +67,10 @@ export const BANYA_SERVICES: BanyaService[] = [
     slug: "prodvinutoe-7ch",
     name: "Продвинутое парение",
     duration: "7+ часов",
-    price: 38800,
+    price: 45560,
     description:
-      "День в бане для подготовленных. Сейчас −20%: 38 800 ₽ вместо 48 500 ₽.",
-    includes: ["7 заходов", "Веники, чаи, соки", "Чан", "Акция −20%"],
+      "День в бане для подготовленных. Сейчас −20% на услугу мастера: 45 560 ₽ вместо 48 500 ₽.",
+    includes: ["7 заходов", "Веники, чаи, соки", "Чан", "Акция −20% на мастера"],
   },
 ];
 
