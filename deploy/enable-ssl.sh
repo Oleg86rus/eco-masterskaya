@@ -3,9 +3,9 @@
 #
 # Docker:
 #   ./deploy/enable-ssl.sh
-#   ./deploy/enable-ssl.sh ваш-домен.ru
+#   ./deploy/enable-ssl.sh эко-мастерская.рф
 # PM2 и nginx на хосте:
-#   ./deploy/enable-ssl.sh ваш-домен.ru --host
+#   ./deploy/enable-ssl.sh эко-мастерская.рф --host
 #
 # Нужны:
 #   1. домен зарегистрирован
@@ -33,7 +33,7 @@ for arg in "$@"; do
     --docker) MODE="docker" ;;
     -*)
       echo "Неизвестный флаг: $arg"
-      echo "Использование: ./deploy/enable-ssl.sh [ваш-домен.ru] [--host]"
+      echo "Использование: ./deploy/enable-ssl.sh [эко-мастерская.рф] [--host]"
       exit 1
       ;;
     *) DOMAIN="$arg" ;;
@@ -42,13 +42,21 @@ done
 EMAIL="${SSL_EMAIL:-o.pototskiy@yandex.ru}"
 
 if [ -z "$DOMAIN" ]; then
-  echo "Использование: ./deploy/enable-ssl.sh ваш-домен.ru [--host]"
+  echo "Использование: ./deploy/enable-ssl.sh эко-мастерская.рф [--host]"
   echo "Либо пропишите DOMAIN= в .env"
   exit 1
 fi
 
+# Браузер и Let's Encrypt работают с техническим именем: эко-мастерская.рф → xn----...xn--p1ai
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "Нужен python3, чтобы перевести домен в технический вид."
+  exit 1
+fi
+DOMAIN_DISPLAY="$DOMAIN"
+DOMAIN="$(python3 -c 'import sys; print(sys.argv[1].strip().rstrip(".").encode("idna").decode("ascii"))' "$DOMAIN")"
+
 if [ "$DOMAIN" = "localhost" ] || [[ "$DOMAIN" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "Let's Encrypt не выпускает сертификат на $DOMAIN. Нужен настоящий домен."
+  echo "Let's Encrypt не выпускает сертификат на $DOMAIN_DISPLAY. Нужен настоящий домен."
   exit 1
 fi
 
@@ -71,18 +79,18 @@ PY
 
 DOMAIN_IP="$(resolve_a "$DOMAIN" || true)"
 if [ -z "$DOMAIN_IP" ]; then
-  echo "Домен $DOMAIN не резолвится. Зарегистрируйте его и создайте A-запись на IP этого сервера."
+  echo "Домен $DOMAIN_DISPLAY не резолвится. Зарегистрируйте его и создайте A-запись на IP этого сервера."
   exit 1
 fi
-echo "→ $DOMAIN указывает на $DOMAIN_IP"
+echo "→ $DOMAIN_DISPLAY указывает на $DOMAIN_IP"
 
 WWW_ARGS=()
 WWW_IP="$(resolve_a "www.$DOMAIN" || true)"
 if [ -n "$WWW_IP" ]; then
   WWW_ARGS=(-d "www.$DOMAIN")
-  echo "→ www.$DOMAIN тоже указывает на $WWW_IP, включу его в сертификат"
+  echo "→ www.$DOMAIN_DISPLAY тоже указывает на $WWW_IP, включу его в сертификат"
 else
-  echo "→ www.$DOMAIN не найден, сертификат будет только на $DOMAIN"
+  echo "→ www.$DOMAIN_DISPLAY не найден, сертификат будет только на $DOMAIN_DISPLAY"
 fi
 
 mkdir -p deploy/certbot/www deploy/letsencrypt
@@ -93,7 +101,7 @@ if [ "$MODE" = "--host" ]; then
     exit 1
   fi
   sudo mkdir -p /var/www/certbot
-  echo "→ Выпуск сертификата для $DOMAIN"
+  echo "→ Выпуск сертификата для $DOMAIN_DISPLAY"
   sudo certbot certonly --webroot -w /var/www/certbot \
     -d "$DOMAIN" "${WWW_ARGS[@]}" \
     --email "$EMAIL" --agree-tos --non-interactive --keep-until-expiring
@@ -118,7 +126,7 @@ else
   fi
   echo "→ Проверяю, что HTTP-стек уже запущен"
   docker compose -f docker-compose.prod.yml up -d nginx
-  echo "→ Выпуск сертификата для $DOMAIN"
+  echo "→ Выпуск сертификата для $DOMAIN_DISPLAY"
   docker compose -f docker-compose.prod.yml --profile ssl run --rm certbot certonly \
     --webroot -w /var/www/certbot \
     -d "$DOMAIN" "${WWW_ARGS[@]}" \
@@ -132,6 +140,6 @@ else
   docker compose -f docker-compose.prod.yml -f docker-compose.ssl.yml up -d nginx
 fi
 
-echo "HTTPS включён для $DOMAIN"
-echo "Обновите в .env все адреса на https://$DOMAIN и пересоберите сайт: NEXT_PUBLIC_* вшиваются при сборке."
+echo "HTTPS включён для $DOMAIN_DISPLAY"
+echo "Обновите в .env все адреса на https://$DOMAIN_DISPLAY и пересоберите сайт: NEXT_PUBLIC_* вшиваются при сборке."
 echo "Продление: ./deploy/renew-ssl.sh"
