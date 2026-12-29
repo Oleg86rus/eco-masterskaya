@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { SITE_NAME } from "@/shared/lib/seo";
+
+async function DynamicMarker() {
+  await connection();
+  return null;
+}
 
 const NAMES: Record<string, { title: string; description: string }> = {
   oils: {
@@ -35,7 +42,12 @@ type Props = {
   children: React.ReactNode;
 };
 
+export function generateStaticParams() {
+  return Object.keys(NAMES).map((category) => ({ category }));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  "use cache";
   const { category } = await params;
   const meta = NAMES[category] || {
     title: "Каталог",
@@ -53,5 +65,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default function CategoryLayout({ children }: Props) {
-  return children;
+  return (
+    <>
+      {children}
+      <Suspense fallback={null}>
+        <DynamicMarker />
+      </Suspense>
+    </>
+  );
 }

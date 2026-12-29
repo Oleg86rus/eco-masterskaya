@@ -16,6 +16,7 @@ import {
 } from "@/shared/api/catalog";
 import { formatPrice } from "@/shared/lib/utils";
 import { applyDiscount, productBasePrice } from "@/shared/lib/discount";
+import { isProductOutOfStock } from "@/shared/lib/stock";
 import { ApiError } from "@/shared/api/client";
 import { SkeletonForm } from "@/shared/ui/Skeleton";
 
@@ -291,11 +292,16 @@ export default function AdminProductsPage() {
                     )}
                   </td>
                   <td className="p-3">
-                    {p.isActive !== false ? (
-                      <span className="text-primary">Активен</span>
-                    ) : (
-                      <span className="text-text-secondary">Скрыт</span>
-                    )}
+                    <div className="flex flex-col gap-1">
+                      {p.isActive !== false ? (
+                        <span className="text-primary">Активен</span>
+                      ) : (
+                        <span className="text-text-secondary">Скрыт</span>
+                      )}
+                      {isProductOutOfStock(p) ? (
+                        <span className="text-text-secondary">Нет в наличии</span>
+                      ) : null}
+                    </div>
                   </td>
                   <td className="p-3">
                     <div className="flex flex-wrap gap-2">

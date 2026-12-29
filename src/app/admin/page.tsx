@@ -22,6 +22,7 @@ import { formatPrice } from "@/shared/lib/utils";
 import { ApiError } from "@/shared/api/client";
 import { SkeletonList } from "@/shared/ui/Skeleton";
 import { statusLabel, ORDER_STATUS_HINT } from "@/shared/lib/order-status";
+import { isProductOutOfStock } from "@/shared/lib/stock";
 
 const STATUSES: OrderItemStatus[] = [
   "new",
@@ -128,9 +129,7 @@ export default function AdminPage() {
     (o) => o.createdAt && new Date(o.createdAt) >= today
   ).length;
   const noPhoto = products.filter((p) => !p.images?.length).length;
-  const lowStock = products.filter((p) =>
-    (p.variants || []).some((v) => v.inStock === false)
-  ).length;
+  const lowStock = products.filter((p) => isProductOutOfStock(p)).length;
 
   const onItemStatus = async (orderId: string, itemId: string, status: OrderItemStatus) => {
     if (!token) return;
@@ -211,7 +210,7 @@ export default function AdminPage() {
           <div className="text-2xl font-semibold">{noPhoto}</div>
         </div>
         <div className="bg-white rounded-[16px] border border-border p-4">
-          <div className="text-xs text-text-secondary">Нет в наличии (вар.)</div>
+          <div className="text-xs text-text-secondary">Нет в наличии</div>
           <div className="text-2xl font-semibold">{lowStock}</div>
         </div>
       </div>

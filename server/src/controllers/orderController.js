@@ -3,7 +3,7 @@ const Order = require("../models/Order");
 const Product = require("../models/Product");
 const BanyaService = require("../models/BanyaService");
 const { isValidPhone } = require("../lib/phone");
-const { applyDiscount } = require("../lib/discount");
+const { applyDiscount, applyServiceDiscount } = require("../lib/discount");
 const { upsertCustomer } = require("./crmController");
 
 async function resolveItemPrice(item) {
@@ -14,12 +14,17 @@ async function resolveItemPrice(item) {
       err.status = 400;
       throw err;
     }
-    return applyDiscount(service.price, service.discountPercent).current;
+    return applyServiceDiscount(service).current;
   }
 
   const product = await Product.findById(item.product);
   if (!product || product.isActive === false) {
     const err = new Error("Товар недоступен");
+    err.status = 400;
+    throw err;
+  }
+  if (product.inStock === false) {
+    const err = new Error("Товар временно отсутствует");
     err.status = 400;
     throw err;
   }
@@ -29,6 +34,11 @@ async function resolveItemPrice(item) {
     const variant = product.variants.id(item.variantId);
     if (!variant) {
       const err = new Error("Вариант товара не найден");
+      err.status = 400;
+      throw err;
+    }
+    if (variant.inStock === false) {
+      const err = new Error("Этот объём временно отсутствует");
       err.status = 400;
       throw err;
     }

@@ -37,6 +37,7 @@ export interface Product {
   fixedPrice?: number;
   discountPercent?: number;
   isActive: boolean;
+  inStock?: boolean;
   sortOrder: number;
 }
 

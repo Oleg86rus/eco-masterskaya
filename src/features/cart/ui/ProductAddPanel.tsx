@@ -7,6 +7,7 @@ import { formatPrice } from "@/shared/lib/utils";
 import { applyDiscount } from "@/shared/lib/discount";
 import { PriceTag } from "@/shared/ui/PriceTag";
 import { PRODUCT_RATING, PRODUCT_REVIEW_LINKS } from "@/shared/lib/product-reviews";
+import { isProductOutOfStock, OUT_OF_STOCK_LABEL } from "@/shared/lib/stock";
 
 interface Props {
   product: ApiProduct;
@@ -38,6 +39,7 @@ export function ProductAddPanel({ product }: Props) {
     typeof product.category === "object" && product.category
       ? product.category.slug
       : String(product.category || "");
+  const outOfStock = isProductOutOfStock(product, categorySlug);
 
   return (
     <div>
@@ -87,17 +89,23 @@ export function ProductAddPanel({ product }: Props) {
         <span className="text-text-secondary">· {PRODUCT_RATING.count} отзывов</span>
       </a>
 
-      <AddToCartButton
-        type="product"
-        refId={product._id}
-        slug={product.slug}
-        name={product.name}
-        price={price}
-        href={`/products/${categorySlug}/${product.slug}`}
-        variantLabel={variantLabel}
-        variantId={selected?._id}
-        categoryId={categorySlug}
-      />
+      {outOfStock ? (
+        <p className="rounded-[12px] border border-border bg-cream px-4 py-3 text-sm font-medium text-primary">
+          {OUT_OF_STOCK_LABEL}
+        </p>
+      ) : (
+        <AddToCartButton
+          type="product"
+          refId={product._id}
+          slug={product.slug}
+          name={product.name}
+          price={price}
+          href={`/products/${categorySlug}/${product.slug}`}
+          variantLabel={variantLabel}
+          variantId={selected?._id}
+          categoryId={categorySlug}
+        />
+      )}
     </div>
   );
 }

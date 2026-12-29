@@ -30,6 +30,8 @@ const productSchema = new mongoose.Schema(
     /** Скидка на весь товар, 0 — скидки нет. Базовые цены вариантов не меняются. */
     discountPercent: { type: Number, min: 0, max: 100, default: 0 },
     isActive: { type: Boolean, default: true },
+    /** false — товар виден, но сырья нет: на сайте карточка с пометкой «временно отсутствует сырье» */
+    inStock: { type: Boolean, default: true },
     sortOrder: { type: Number, default: 0 },
   },
   { timestamps: true }

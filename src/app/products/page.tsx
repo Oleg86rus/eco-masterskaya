@@ -12,11 +12,13 @@ import { ProductImage } from "@/shared/ui/ProductImage";
 import { Breadcrumbs } from "@/widgets/breadcrumbs/ui/Breadcrumbs";
 import { ApiCategory, ApiProduct, fetchCategories, fetchProducts } from "@/shared/api/catalog";
 import { ApiError } from "@/shared/api/client";
+import { OutOfStockOverlay } from "@/components/product/OutOfStockOverlay";
+import { isProductOutOfStock } from "@/shared/lib/stock";
 
 const CATEGORY_IMAGES: Record<string, string> = {
   oils: "/images/oils.jpg",
   soap: "/images/soap.jpg",
-  butters: "/images/butter-texture.jpg",
+  butters: "/products/batter.jpg",
   flour: "/images/flour.jpg",
   cake: "/images/cake.jpg",
   drinks: "/images/drinks.jpg",
@@ -56,7 +58,7 @@ export default function ProductsPage() {
           alt="Продукция Эко-мастерской"
           fill
           className="object-cover object-left"
-          sizes="100vw"
+          sizes="(max-width: 1152px) 100vw, 1152px"
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/40 to-transparent" />
@@ -89,10 +91,13 @@ export default function ProductsPage() {
                   <Link
                     key={p._id}
                     href={cat ? `/products/${cat}/${p.slug}` : "/products"}
-                    className="bg-white rounded-[12px] border border-border p-4 hover:shadow-md"
+                    className="relative bg-white rounded-[12px] border border-border p-4 hover:shadow-md overflow-hidden"
                   >
-                    <div className="font-medium">{p.name}</div>
-                    <p className="text-sm text-text-secondary line-clamp-2 mt-1">{p.shortDescription}</p>
+                    <div className={isProductOutOfStock(p, cat) ? "opacity-55" : ""}>
+                      <div className="font-medium">{p.name}</div>
+                      <p className="text-sm text-text-secondary line-clamp-2 mt-1">{p.shortDescription}</p>
+                    </div>
+                    {isProductOutOfStock(p, cat) ? <OutOfStockOverlay /> : null}
                   </Link>
                 );
               })}

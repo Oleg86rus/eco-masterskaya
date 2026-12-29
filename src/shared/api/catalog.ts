@@ -56,6 +56,7 @@ export type ApiProduct = {
   variants: ApiVariant[];
   discountPercent?: number;
   isActive?: boolean;
+  inStock?: boolean;
   sortOrder?: number;
 };
 
@@ -68,6 +69,7 @@ export type ApiBanyaService = {
   oldPrice?: number;
   promo?: string;
   discountPercent?: number;
+  masterPrice?: number;
   description?: string;
   includes?: string[];
   images?: string[];

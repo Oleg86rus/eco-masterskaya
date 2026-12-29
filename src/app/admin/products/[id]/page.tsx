@@ -22,6 +22,7 @@ import { FieldError, fieldClass } from "@/shared/ui/FormField";
 import { firstError, validatePercent, validatePrice, validateRequired } from "@/shared/lib/field-validation";
 import { DiscountFields } from "@/shared/ui/DiscountFields";
 import { productBasePrice } from "@/shared/lib/discount";
+import { isProductOutOfStock } from "@/shared/lib/stock";
 
 type VariantForm = {
   _id?: string;
@@ -64,6 +65,7 @@ export default function AdminProductFormPage() {
   const [fixedPrice, setFixedPrice] = useState("");
   const [discountPercent, setDiscountPercent] = useState("");
   const [isActive, setIsActive] = useState(true);
+  const [outOfStock, setOutOfStock] = useState(false);
   const [sortOrder, setSortOrder] = useState("0");
   const [variants, setVariants] = useState<VariantForm[]>([]);
   const [images, setImages] = useState<string[]>([]);
@@ -105,6 +107,7 @@ export default function AdminProductFormPage() {
           );
           setDiscountPercent(p.discountPercent ? String(p.discountPercent) : "");
           setIsActive(p.isActive !== false);
+          setOutOfStock(isProductOutOfStock(p));
           setSortOrder(String(p.sortOrder ?? 0));
           setImages(p.images || []);
           setVariants(
@@ -180,6 +183,7 @@ export default function AdminProductFormPage() {
       description: description.trim(),
       composition: composition.trim(),
       isActive,
+      inStock: !outOfStock,
       sortOrder: Number(sortOrder) || 0,
       discountPercent: Number(discountPercent) || 0,
       images,
@@ -369,6 +373,19 @@ export default function AdminProductFormPage() {
           />
           <label htmlFor="active" className="text-sm">
             Активен (виден на сайте)
+          </label>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <input
+            id="out-of-stock"
+            type="checkbox"
+            checked={outOfStock}
+            onChange={(e) => setOutOfStock(e.target.checked)}
+            className="w-4 h-4"
+          />
+          <label htmlFor="out-of-stock" className="text-sm">
+            Нет в наличии
           </label>
         </div>
 
@@ -566,7 +583,7 @@ export default function AdminProductFormPage() {
         {error && <p className="text-sm text-red-600 break-words">{error}</p>}
 
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <Button type="submit" fullWidth disabled={saving}>
+          <Button type="submit" fullWidth disabled={saving} className="sm:flex-1">
             {saving ? "Сохранение…" : "Сохранить"}
           </Button>
           <Link href="/admin/products" className="flex-1">
@@ -581,6 +598,7 @@ export default function AdminProductFormPage() {
               type="button"
               variant="secondary"
               fullWidth
+              className="sm:flex-1"
               disabled={saving}
               onClick={async () => {
                 if (!token) return;
@@ -597,6 +615,7 @@ export default function AdminProductFormPage() {
                       fixedPrice: fixedPrice.trim() ? Number(fixedPrice) : undefined,
                       discountPercent: Number(discountPercent) || 0,
                       isActive: false,
+                      inStock: !outOfStock,
                       sortOrder: Number(sortOrder) || 0,
                       images,
                       variants: variants
@@ -627,7 +646,7 @@ export default function AdminProductFormPage() {
                 href={`/products/${categorySlug}/${slug}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1"
+                className="inline-flex w-full sm:flex-1"
               >
                 <Button type="button" variant="outline" fullWidth>
                   Открыть на сайте
