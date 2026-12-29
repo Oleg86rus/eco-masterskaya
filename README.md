@@ -64,7 +64,7 @@ Docker:
 cp .env.production.example .env
 ./deploy/deploy.sh
 SEED=1 ./deploy/deploy.sh
-./deploy/enable-ssl.sh ваш-домен.ru
+./deploy/enable-ssl.sh эко-мастерская.рф
 ./deploy/renew-ssl.sh
 ```
 
@@ -75,7 +75,7 @@ cp .env.production.example .env
 cp server/.env.example server/.env
 ./deploy/pm2.sh
 SEED=1 ./deploy/pm2.sh
-./deploy/enable-ssl.sh ваш-домен.ru --host
+./deploy/enable-ssl.sh эко-мастерская.рф --host
 ./deploy/renew-ssl.sh --host
 ```
 
@@ -206,3 +206,4 @@ cd .. && npm install && npm run dev
 ---
 
 **Бренд:** Эко-мастерская · **Город:** Сургут
+# eco-masterskaya
