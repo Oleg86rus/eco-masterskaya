@@ -19,6 +19,28 @@ export function applyDiscount(price: number, discountPercent?: number) {
   };
 }
 
+/** Скидка услуги: если задана цена мастера, процент снимается только с неё. */
+export function applyServiceDiscount(service: {
+  price: number;
+  discountPercent?: number;
+  masterPrice?: number;
+}) {
+  const base = Math.max(0, Number(service.price) || 0);
+  const master = Math.max(0, Number(service.masterPrice) || 0);
+  const discount = clampDiscount(service.discountPercent);
+  if (discount && master > 0 && master <= base) {
+    const masterSale = Math.max(0, Math.round(master * (1 - discount / 100)));
+    return {
+      base,
+      current: Math.max(0, base - master + masterSale),
+      discountPercent: discount,
+      hasDiscount: true,
+      label: `−${discount}% мастер`,
+    };
+  }
+  return applyDiscount(base, discount);
+}
+
 export function productBasePrice(product: {
   fixedPrice?: number;
   variants?: { price: number }[];

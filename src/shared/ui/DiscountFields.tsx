@@ -1,7 +1,7 @@
 "use client";
 
 import { FieldError, fieldClass } from "@/shared/ui/FormField";
-import { applyDiscount } from "@/shared/lib/discount";
+import { applyServiceDiscount } from "@/shared/lib/discount";
 import { formatPrice } from "@/shared/lib/utils";
 
 export function DiscountFields({
@@ -9,15 +9,21 @@ export function DiscountFields({
   onChange,
   error,
   basePrice,
+  masterPrice,
   idPrefix,
 }: {
   value: string;
   onChange: (value: string) => void;
   error?: string;
   basePrice?: number;
+  masterPrice?: number;
   idPrefix: string;
 }) {
-  const preview = applyDiscount(basePrice || 0, Number(value) || 0);
+  const preview = applyServiceDiscount({
+    price: basePrice || 0,
+    discountPercent: Number(value) || 0,
+    masterPrice,
+  });
 
   return (
     <div className="border-t border-border pt-4">
@@ -52,6 +58,7 @@ export function DiscountFields({
       {preview.hasDiscount && (basePrice || 0) > 0 && (
         <p className="text-sm text-text-secondary mt-2">
           Цена со скидкой: {formatPrice(preview.current)} вместо {formatPrice(preview.base)}
+          {masterPrice && masterPrice > 0 ? " — процент только от услуги мастера" : ""}
         </p>
       )}
     </div>

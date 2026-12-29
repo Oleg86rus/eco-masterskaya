@@ -35,6 +35,7 @@ export default function AdminBanyaFormPage() {
   const [slug, setSlug] = useState("");
   const [duration, setDuration] = useState("");
   const [price, setPrice] = useState("");
+  const [masterPrice, setMasterPrice] = useState("");
   const [discountPercent, setDiscountPercent] = useState("");
   const [description, setDescription] = useState("");
   const [includesText, setIncludesText] = useState("");
@@ -60,6 +61,7 @@ export default function AdminBanyaFormPage() {
           setSlug(s.slug);
           setDuration(s.duration || "");
           setPrice(String(s.price ?? ""));
+          setMasterPrice(s.masterPrice ? String(s.masterPrice) : "");
           setDiscountPercent(s.discountPercent ? String(s.discountPercent) : "");
           setDescription(s.description || "");
           setIncludesText((s.includes || []).join("\n"));
@@ -101,6 +103,7 @@ export default function AdminBanyaFormPage() {
       slug: slug.trim() || slugify(name),
       duration: duration.trim(),
       price: Number(price) || 0,
+      masterPrice: Number(masterPrice) || 0,
       discountPercent: Number(discountPercent) || 0,
       description: description.trim(),
       includes: includesText
@@ -215,6 +218,21 @@ export default function AdminBanyaFormPage() {
           <FieldError id="banya-price-error" message={fieldErrors.price} />
         </div>
 
+        <div>
+          <label className="text-sm font-medium block mb-1">Цена услуги мастера, ₽</label>
+          <p className="text-xs text-text-secondary mb-2">
+            Если указать сумму, скидка снимется только с работы мастера, а не со всей цены пакета.
+          </p>
+          <input
+            type="number"
+            min="0"
+            value={masterPrice}
+            onChange={(e) => setMasterPrice(e.target.value)}
+            className="w-full h-12 px-4 rounded-[12px] border border-border bg-cream focus:outline-none focus:border-primary"
+            placeholder="0"
+          />
+        </div>
+
         <DiscountFields
           idPrefix="banya"
           value={discountPercent}
@@ -224,14 +242,18 @@ export default function AdminBanyaFormPage() {
           }}
           error={fieldErrors.discountPercent}
           basePrice={Number(price) || 0}
+          masterPrice={Number(masterPrice) || 0}
         />
 
         <div>
           <label className="text-sm font-medium block mb-1">Описание</label>
+          <p className="text-xs text-text-secondary mb-2">
+            Абзацы разделяйте пустой строкой. Акценты: **текст**. Пункты списка начинайте с •
+          </p>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            rows={4}
+            rows={10}
             className="w-full px-4 py-3 rounded-[12px] border border-border bg-cream focus:outline-none focus:border-primary resize-none"
           />
         </div>

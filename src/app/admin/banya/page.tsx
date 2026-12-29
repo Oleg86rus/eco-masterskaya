@@ -13,7 +13,7 @@ import {
   updateBanyaService,
 } from "@/shared/api/catalog";
 import { formatPrice } from "@/shared/lib/utils";
-import { applyDiscount } from "@/shared/lib/discount";
+import { applyServiceDiscount } from "@/shared/lib/discount";
 import { ApiError } from "@/shared/api/client";
 
 export default function AdminBanyaPage() {
@@ -111,7 +111,7 @@ export default function AdminBanyaPage() {
             <div className="text-sm text-text-secondary mb-2">{s.duration}</div>
             <div className="text-primary font-semibold mb-3">
               {(() => {
-                const sale = applyDiscount(s.price, s.discountPercent);
+                const sale = applyServiceDiscount(s);
                 return (
                   <>
                     {formatPrice(sale.current)}
@@ -137,7 +137,7 @@ export default function AdminBanyaPage() {
               >
                 Изменить
               </Link>
-              {applyDiscount(s.price, s.discountPercent).hasDiscount && (
+              {applyServiceDiscount(s).hasDiscount && (
                 <button
                   type="button"
                   disabled={busy === s._id}

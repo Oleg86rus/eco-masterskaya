@@ -18,9 +18,26 @@ function applyDiscount(price, discountPercent) {
   };
 }
 
-function promoLabel(discountPercent) {
+function applyServiceDiscount(service) {
+  const base = Math.max(0, Number(service?.price) || 0);
+  const master = Math.max(0, Number(service?.masterPrice) || 0);
+  const discount = clampDiscount(service?.discountPercent);
+  if (discount && master > 0 && master <= base) {
+    const masterSale = Math.max(0, Math.round(master * (1 - discount / 100)));
+    return {
+      base,
+      current: Math.max(0, base - master + masterSale),
+      discountPercent: discount,
+      hasDiscount: true,
+    };
+  }
+  return applyDiscount(base, discount);
+}
+
+function promoLabel(discountPercent, masterPrice) {
   const discount = clampDiscount(discountPercent);
-  return discount ? `−${discount}%` : "";
+  if (!discount) return "";
+  return Number(masterPrice) > 0 ? `−${discount}% мастер` : `−${discount}%`;
 }
 
 function readDiscount(body) {
@@ -28,4 +45,4 @@ function readDiscount(body) {
   return clampDiscount(body.discountPercent);
 }
 
-module.exports = { clampDiscount, applyDiscount, promoLabel, readDiscount };
+module.exports = { clampDiscount, applyDiscount, applyServiceDiscount, promoLabel, readDiscount };

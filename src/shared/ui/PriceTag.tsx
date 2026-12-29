@@ -1,20 +1,22 @@
-import { applyDiscount } from "@/shared/lib/discount";
+import { applyServiceDiscount } from "@/shared/lib/discount";
 import { formatPrice } from "@/shared/lib/utils";
 
 export function PriceTag({
   price,
   discountPercent,
+  masterPrice,
   prefix = "",
   className = "",
   size = "md",
 }: {
   price: number;
   discountPercent?: number;
+  masterPrice?: number;
   prefix?: string;
   className?: string;
   size?: "sm" | "md" | "lg";
 }) {
-  const sale = applyDiscount(price, discountPercent);
+  const sale = applyServiceDiscount({ price, discountPercent, masterPrice });
   const currentClass =
     size === "lg" ? "text-2xl font-semibold text-primary" : size === "sm" ? "font-semibold text-primary" : "font-semibold text-primary";
 

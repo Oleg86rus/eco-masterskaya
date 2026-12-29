@@ -20,6 +20,7 @@ import {
   BANYA_VIDEOS,
 } from "@/shared/lib/banya-content";
 import { getBanyaServiceImage } from "@/shared/lib/banya-images";
+import { banyaCardExcerpt, banyaPricePrefix } from "@/shared/lib/banya-description";
 import { SafeImg } from "@/shared/ui/ProductImage";
 
 export default function BanyaPage() {
@@ -114,10 +115,15 @@ export default function BanyaPage() {
                 <h3 className="text-lg font-semibold break-words">{s.name}</h3>
                 <p className="text-sm text-text-secondary mt-1">{s.duration}</p>
                 <div className="mt-2">
-                  <PriceTag price={s.price} discountPercent={s.discountPercent} prefix="от " />
+                  <PriceTag
+                    price={s.price}
+                    discountPercent={s.discountPercent}
+                    masterPrice={s.masterPrice}
+                    prefix={banyaPricePrefix(s.slug)}
+                  />
                 </div>
                 <p className="text-sm text-text-secondary mt-3 line-clamp-3 break-words">
-                  {s.description}
+                  {banyaCardExcerpt(s.description)}
                 </p>
                 <span className="inline-block mt-4 text-sm text-primary font-medium">
                   Подробнее →

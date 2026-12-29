@@ -1,14 +1,37 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { fetchServiceServer } from "@/shared/lib/product-seo";
 import { SITE_NAME, SITE_URL } from "@/shared/lib/seo";
 import { getBanyaServiceImage } from "@/shared/lib/banya-images";
+import { applyServiceDiscount } from "@/shared/lib/discount";
+import { banyaPricePrefix, stripBanyaMarkup } from "@/shared/lib/banya-description";
 
 type Props = {
   params: Promise<{ slug: string }>;
   children: React.ReactNode;
 };
 
+const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+
+async function DynamicMarker() {
+  await connection();
+  return null;
+}
+
+export async function generateStaticParams() {
+  try {
+    const res = await fetch(`${API}/banya`);
+    if (!res.ok) return [];
+    const services = (await res.json()) as { slug: string }[];
+    return services.map((service) => ({ slug: service.slug }));
+  } catch {
+    return [];
+  }
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  "use cache";
   const { slug } = await params;
   const service = await fetchServiceServer(slug);
 
@@ -17,9 +40,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const photo = getBanyaServiceImage(slug, service.images);
-  const title = `${service.name} — ${service.price} ₽`;
+  const salePrice = applyServiceDiscount(service).current;
+  const title = `${service.name} — ${banyaPricePrefix(slug)}${salePrice} ₽`;
   const description =
-    service.description ||
+    stripBanyaMarkup(service.description) ||
     `${service.name}${service.duration ? `, ${service.duration}` : ""}. Парение в бане, ${SITE_NAME}, Сургут.`;
 
   return {
@@ -38,5 +62,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default function BanyaServiceLayout({ children }: Props) {
-  return children;
+  return (
+    <>
+      {children}
+      <Suspense fallback={null}>
+        <DynamicMarker />
+      </Suspense>
+    </>
+  );
 }

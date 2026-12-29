@@ -3,10 +3,13 @@ const { readDiscount, promoLabel } = require("../lib/discount");
 
 function withDiscount(body) {
   const next = { ...body };
+  if (next.masterPrice !== undefined) {
+    next.masterPrice = Math.max(0, Number(next.masterPrice) || 0);
+  }
   const discount = readDiscount(next);
   if (discount !== undefined) {
     next.discountPercent = discount;
-    next.promo = promoLabel(discount);
+    next.promo = promoLabel(discount, next.masterPrice);
     next.oldPrice = discount ? Number(next.price) || 0 : 0;
   }
   return next;
@@ -50,9 +53,17 @@ async function create(req, res) {
 async function update(req, res) {
   try {
     const payload = withDiscount(req.body);
-    if (payload.discountPercent && !payload.price) {
+    if (payload.discountPercent) {
       const current = await BanyaService.findById(req.params.id);
-      if (current) payload.oldPrice = current.price;
+      if (current) {
+        if (!payload.price) payload.oldPrice = current.price;
+        if (payload.masterPrice === undefined) {
+          payload.promo = require("../lib/discount").promoLabel(
+            payload.discountPercent,
+            current.masterPrice
+          );
+        }
+      }
     }
     const item = await BanyaService.findByIdAndUpdate(req.params.id, payload, {
       new: true,

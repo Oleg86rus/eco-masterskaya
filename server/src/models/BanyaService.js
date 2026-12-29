@@ -11,6 +11,8 @@ const banyaServiceSchema = new mongoose.Schema(
     promo: { type: String, default: "" },
     /** Скидка на услугу, 0 — скидки нет */
     discountPercent: { type: Number, min: 0, max: 100, default: 0 },
+    /** Если задана, скидка считается только от стоимости работы мастера */
+    masterPrice: { type: Number, min: 0, default: 0 },
     description: { type: String, default: "" },
     includes: [{ type: String }],
     images: [{ type: String }],

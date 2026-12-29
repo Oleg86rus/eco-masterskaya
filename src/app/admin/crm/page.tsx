@@ -7,7 +7,7 @@ import { useAuth } from "@/features/auth/model/auth-context";
 import { api, ApiError } from "@/shared/api/client";
 import { createOrder, fetchOrders, updateOrderItems, ApiOrder, CreateOrderPayload } from "@/shared/api/orders";
 import { formatPrice } from "@/shared/lib/utils";
-import { applyDiscount } from "@/shared/lib/discount";
+import { applyDiscount, applyServiceDiscount } from "@/shared/lib/discount";
 import { FieldError, fieldClass } from "@/shared/ui/FormField";
 import { firstError, validateName, validateNonNegative, validatePercent, validatePhone, validateRequired } from "@/shared/lib/field-validation";
 
@@ -241,7 +241,7 @@ export default function CrmPage() {
     const serviceOpts: CatalogOption[] = services.map((s) => ({
       key: `s:${s._id}`,
       label: `Услуга · ${s.name}`,
-      price: applyDiscount(s.price, s.discountPercent).current,
+      price: applyServiceDiscount(s).current,
       type: "service" as const,
       refId: s._id,
       name: s.name,

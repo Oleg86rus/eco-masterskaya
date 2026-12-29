@@ -5,7 +5,9 @@ import {
   getProductImageAlt,
   getProductSeoDescription,
 } from "@/shared/lib/product-seo-copy";
-import { applyDiscount, productBasePrice } from "@/shared/lib/discount";
+import { applyDiscount, applyServiceDiscount, productBasePrice } from "@/shared/lib/discount";
+import { stripBanyaMarkup } from "@/shared/lib/banya-description";
+import { isProductOutOfStock } from "@/shared/lib/stock";
 
 type ProductLike = {
   name: string;
@@ -17,6 +19,7 @@ type ProductLike = {
   fixedPrice?: number;
   variants?: { price: number; volume?: number; weight?: number; unit?: string; inStock?: boolean }[];
   discountPercent?: number;
+  inStock?: boolean;
   category?: { name?: string; slug?: string } | string;
 };
 
@@ -27,6 +30,7 @@ type ServiceLike = {
   duration?: string;
   price: number;
   discountPercent?: number;
+  masterPrice?: number;
   images?: string[];
   includes?: string[];
 };
@@ -36,6 +40,7 @@ export function productPrice(p: ProductLike): number {
 }
 
 export function productInStock(p: ProductLike): boolean {
+  if (isProductOutOfStock(p)) return false;
   if (p.fixedPrice && p.fixedPrice > 0) return true;
   return (p.variants || []).some((v) => v.inStock !== false && v.price > 0);
 }
@@ -102,7 +107,7 @@ export function buildServiceJsonLd(s: ServiceLike): Record<string, unknown> {
     "@context": "https://schema.org",
     "@type": "Service",
     name: s.name,
-    description: s.description || `${s.name} — парение в бане, ${SITE_NAME}`,
+    description: stripBanyaMarkup(s.description) || `${s.name} — парение в бане, ${SITE_NAME}`,
     image,
     provider: {
       "@type": "LocalBusiness",
@@ -117,7 +122,7 @@ export function buildServiceJsonLd(s: ServiceLike): Record<string, unknown> {
       "@type": "Offer",
       url: `${SITE_URL}/banya/${s.slug}`,
       priceCurrency: "RUB",
-      price: applyDiscount(s.price, s.discountPercent).current,
+      price: applyServiceDiscount(s).current,
       availability: "https://schema.org/InStock",
     },
   };
