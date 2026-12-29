@@ -206,4 +206,3 @@ cd .. && npm install && npm run dev
 ---
 
 **Бренд:** Эко-мастерская · **Город:** Сургут
-# eco-masterskaya
