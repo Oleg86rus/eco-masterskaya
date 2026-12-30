@@ -48,7 +48,7 @@ async function seed() {
     { slug: "soap", name: "Мыло", description: "Натуральное мыло ручной работы", sortOrder: 2 },
     { slug: "butters", name: "Баттеры", description: "Натуральные баттеры для тела", sortOrder: 3 },
     { slug: "flour", name: "Мука", description: "Мука из жмыха масел", sortOrder: 4 },
-    { slug: "cake", name: "Жмых", description: "Жмых после холодного отжима", sortOrder: 5 },
+    { slug: "cake", name: "Жмых", description: "Жмых после отжима масла", sortOrder: 5 },
     { slug: "drinks", name: "Напитки", description: "Ферментированные напитки", sortOrder: 6 },
   ];
 

@@ -37,7 +37,7 @@ export const CATEGORIES: Category[] = [
   { id: "soap", slug: "soap", name: "Мыло", description: "Натуральное мыло ручной работы" },
   { id: "butters", slug: "butters", name: "Баттеры", description: "Натуральные баттеры" },
   { id: "flour", slug: "flour", name: "Мука", description: "Мука из жмыха масел" },
-  { id: "cake", slug: "cake", name: "Жмых", description: "Жмых от сыродавленных масел" },
+  { id: "cake", slug: "cake", name: "Жмых", description: "Жмых после отжима масла" },
   { id: "drinks", slug: "drinks", name: "Напитки", description: "Ферментированные напитки" },
 ];
 

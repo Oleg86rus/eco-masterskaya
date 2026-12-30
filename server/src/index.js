@@ -7,6 +7,7 @@ const path = require("path");
 const routes = require("./routes");
 const { migrateCatalogDiscounts } = require("./lib/migrateDiscounts");
 const { migrateProductStock } = require("./lib/migrateProductStock");
+const { migrateCakeDescription } = require("./lib/migrateCakeDescription");
 
 const PORT = process.env.PORT || 4000;
 // По умолчанию только localhost. В Docker compose задаёт HOST=0.0.0.0 внутри контейнера.
@@ -26,6 +27,7 @@ async function main() {
   await connectDB(process.env.MONGODB_URI);
   await migrateCatalogDiscounts();
   await migrateProductStock();
+  await migrateCakeDescription();
 
   const app = express();
   // Доверять X-Forwarded-For только за nginx. Иначе клиент может подменить IP и обойти лимит.
