@@ -23,7 +23,8 @@ fi
 COMPOSE=(docker compose -f docker-compose.prod.yml)
 if [ -f deploy/nginx.ssl.generated.conf ] && [ -f docker-compose.ssl.yml ]; then
   COMPOSE+=(-f docker-compose.ssl.yml)
-  echo "→ HTTPS уже настроен, поднимаю nginx с сертификатом"
+  echo "→ HTTPS уже настроен, обновляю nginx и поднимаю сертификат"
+  ./deploy/render-ssl-nginx.sh
 fi
 
 echo "→ Сборка и запуск"

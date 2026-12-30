@@ -105,9 +105,10 @@ if [ "$MODE" = "--host" ]; then
   sudo certbot certonly --webroot -w /var/www/certbot \
     -d "$DOMAIN" "${WWW_ARGS[@]}" \
     --email "$EMAIL" --agree-tos --non-interactive --keep-until-expiring
-  sed "s/__DOMAIN__/${DOMAIN}/g" deploy/nginx.host.ssl.conf > deploy/nginx.host.ssl.generated.conf
+  ./deploy/render-ssl-nginx.sh --host
   if [ -z "$WWW_IP" ]; then
     sed -i.bak "s/ www\\.${DOMAIN}//g" deploy/nginx.host.ssl.generated.conf
+    sed -i.bak "s/ www\\.${DOMAIN_DISPLAY}//g" deploy/nginx.host.ssl.generated.conf
     rm -f deploy/nginx.host.ssl.generated.conf.bak
   fi
   echo "→ Ставлю nginx-конфиг хоста"
@@ -131,9 +132,10 @@ else
     --webroot -w /var/www/certbot \
     -d "$DOMAIN" "${WWW_ARGS[@]}" \
     --email "$EMAIL" --agree-tos --non-interactive --keep-until-expiring
-  sed "s/__DOMAIN__/${DOMAIN}/g" deploy/nginx.ssl.conf > deploy/nginx.ssl.generated.conf
+  ./deploy/render-ssl-nginx.sh
   if [ -z "$WWW_IP" ]; then
     sed -i.bak "s/ www\\.${DOMAIN}//g" deploy/nginx.ssl.generated.conf
+    sed -i.bak "s/ www\\.${DOMAIN_DISPLAY}//g" deploy/nginx.ssl.generated.conf
     rm -f deploy/nginx.ssl.generated.conf.bak
   fi
   echo "→ Переключаю Docker nginx на HTTPS"

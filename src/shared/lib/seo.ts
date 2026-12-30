@@ -1,5 +1,16 @@
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const PUNYCODE_HOST = "xn----8sbatwdlowicj0lrb.xn--p1ai";
+const UNICODE_HOST = "эко-мастерская.рф";
+
+/** Публичный адрес сайта с русским доменом, без технической записи xn--. */
+export function publicSiteUrl(raw = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000") {
+  return String(raw)
+    .trim()
+    .replace(/\/$/, "")
+    .replaceAll(`www.${PUNYCODE_HOST}`, `www.${UNICODE_HOST}`)
+    .replaceAll(PUNYCODE_HOST, UNICODE_HOST);
+}
+
+export const SITE_URL = publicSiteUrl();
 
 export const SITE_NAME = "Эко-мастерская";
 
