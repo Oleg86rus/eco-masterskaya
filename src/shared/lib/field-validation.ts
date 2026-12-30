@@ -57,7 +57,21 @@ export function applyPhoneInput(previous: string, next: string) {
 export function validateEmail(email: string) {
   const value = email.trim();
   if (!value) return "Укажите email";
+  if (value.length > 120) return "Email слишком длинный";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return "Некорректный email";
+  return null;
+}
+
+export function validateRegisterName(name: string) {
+  const value = name.trim().replace(/\s+/g, " ");
+  if (!value) return "Укажите имя";
+  if (value.length < 2) return "Имя должно быть не короче 2 символов";
+  if (value.length > 80) return "Имя слишком длинное";
+  if (!/^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё\s'-]*$/.test(value)) {
+    return "Имя может содержать только буквы, пробел, дефис и апостроф";
+  }
+  const letters = value.match(/[A-Za-zА-Яа-яЁё]/g) || [];
+  if (letters.length < 2) return "Имя должно содержать не менее 2 букв";
   return null;
 }
 

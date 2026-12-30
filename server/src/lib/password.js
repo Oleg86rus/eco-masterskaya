@@ -25,7 +25,20 @@ function normalizeEmail(email) {
 }
 
 function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return email.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-module.exports = { validatePassword, normalizeEmail, isValidEmail };
+function validateRegisterName(name) {
+  const value = String(name || "").trim().replace(/\s+/g, " ");
+  if (!value) return "Укажите имя";
+  if (value.length < 2) return "Имя должно быть не короче 2 символов";
+  if (value.length > 80) return "Имя слишком длинное";
+  if (!/^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё\s'-]*$/.test(value)) {
+    return "Имя может содержать только буквы, пробел, дефис и апостроф";
+  }
+  const letters = value.match(/[A-Za-zА-Яа-яЁё]/g) || [];
+  if (letters.length < 2) return "Имя должно содержать не менее 2 букв";
+  return null;
+}
+
+module.exports = { validatePassword, normalizeEmail, isValidEmail, validateRegisterName };

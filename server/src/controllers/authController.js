@@ -1,7 +1,8 @@
 const crypto = require("crypto");
 const User = require("../models/User");
 const { signToken } = require("../middleware/auth");
-const { validatePassword, normalizeEmail, isValidEmail } = require("../lib/password");
+const { validatePassword, normalizeEmail, isValidEmail, validateRegisterName } = require("../lib/password");
+const { isValidPhone, formatPhone, normalizePhone } = require("../lib/phone");
 const { sendPasswordResetEmail } = require("../services/mail");
 
 const RESET_TTL_MS = 60 * 60 * 1000;
@@ -13,7 +14,12 @@ function hashToken(token) {
 }
 
 function clientBaseUrl() {
-  return (process.env.CLIENT_URL || "http://localhost:3000").split(",")[0].trim().replace(/\/$/, "");
+  return (process.env.CLIENT_URL || "http://localhost:3000")
+    .split(",")[0]
+    .trim()
+    .replace(/\/$/, "")
+    .replaceAll("www.xn----8sbatwdlowicj0lrb.xn--p1ai", "www.эко-мастерская.рф")
+    .replaceAll("xn----8sbatwdlowicj0lrb.xn--p1ai", "эко-мастерская.рф");
 }
 
 async function register(req, res) {
@@ -29,8 +35,10 @@ async function register(req, res) {
     if (!isValidEmail(email)) {
       return res.status(400).json({ message: "Некорректный email" });
     }
-    if (name.length < 2 || name.length > 80) {
-      return res.status(400).json({ message: "Имя должно быть от 2 до 80 символов" });
+    const nameError = validateRegisterName(name);
+    if (nameError) return res.status(400).json({ message: nameError });
+    if (phone && !isValidPhone(phone)) {
+      return res.status(400).json({ message: "Укажите телефон в формате +7 900 000-00-00" });
     }
     const passwordError = validatePassword(password);
     if (passwordError) return res.status(400).json({ message: passwordError });
@@ -42,7 +50,7 @@ async function register(req, res) {
       email,
       password,
       name,
-      phone,
+      phone: phone ? formatPhone(normalizePhone(phone)) : "",
       role: "customer",
     });
     const token = signToken(user);
