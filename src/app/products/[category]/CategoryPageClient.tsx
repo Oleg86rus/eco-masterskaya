@@ -27,10 +27,13 @@ const CAT_RU: Record<string, string> = {
   drinks: "Напитки",
 };
 
-function minPriceOf(product: ApiProduct) {
-  const base = productBasePrice(product);
-  if (!base) return null;
-  return applyDiscount(base, product.discountPercent).current;
+/** Цена карточки: без фильтра — минимальная, с фильтром объёма — цена этого объёма. */
+function cardBasePrice(product: ApiProduct, volumeMl?: number) {
+  if (volumeMl) {
+    const variant = (product.variants || []).find((item) => item.volume === volumeMl);
+    if (variant?.price) return variant.price;
+  }
+  return productBasePrice(product);
 }
 
 function inStock(product: ApiProduct, categorySlug: string) {
@@ -104,6 +107,7 @@ export default function CategoryPageClient() {
   }, [items, search, onlyStock, volume, categorySlug]);
 
   const title = cat?.name || CAT_RU[categorySlug] || "Категория";
+  const selectedVolume = volume ? Number(volume) : undefined;
 
   return (
     <main className="max-w-6xl mx-auto px-4 py-8 sm:py-10">
@@ -161,7 +165,10 @@ export default function CategoryPageClient() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {filtered.map((product) => {
-          const price = minPriceOf(product);
+          const basePrice = cardBasePrice(product, selectedVolume);
+          const price = basePrice
+            ? applyDiscount(basePrice, product.discountPercent).current
+            : null;
           const outOfStock = isProductOutOfStock(product, categorySlug);
           return (
             <div
@@ -211,9 +218,9 @@ export default function CategoryPageClient() {
                   <div className="mt-auto pt-3">
                     {price ? (
                       <PriceTag
-                        price={productBasePrice(product)}
+                        price={basePrice}
                         discountPercent={product.discountPercent}
-                        prefix={product.fixedPrice ? "" : "от "}
+                        prefix={product.fixedPrice || selectedVolume ? "" : "от "}
                       />
                     ) : (
                       <span className="font-semibold text-primary">Цена по запросу</span>

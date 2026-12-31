@@ -6,6 +6,7 @@ import { FaqSection } from "@/shared/ui/FaqSection";
 import { HOME_FAQ } from "@/shared/lib/faq";
 import { CONTACTS } from "@/shared/lib/constants";
 import { Button } from "@/shared/ui/Button";
+import { MessengerChoiceLink } from "@/shared/ui/MessengerChoiceLink";
 
 const OIL_TRAITS = [
   {
@@ -120,14 +121,11 @@ export default function AboutPage() {
             парение в бане
           </Link>
           {" "}и ведём отдельный{" "}
-          <a
-            href={CONTACTS.socials.telegramBanya}
-            className="text-primary hover:underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            канал про бани
-          </a>
+          <MessengerChoiceLink
+            label="канал про бани"
+            telegramHref={CONTACTS.socials.telegramBanya}
+            maxHref={CONTACTS.socials.maxBanya}
+          />
           .
         </p>
 

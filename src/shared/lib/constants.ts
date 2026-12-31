@@ -12,6 +12,7 @@ export const CONTACTS = {
     instagram: "https://instagram.com/pov_surgut",
     telegram: "https://t.me/eco_masterskaya",
     telegramBanya: "https://t.me/parterritory",
+    maxBanya: "https://max.ru/channel_territoryapara",
     max: "https://max.ru/channel_ecomasterskaya",
     youtube: "https://www.youtube.com/@oleg086rus",
   },
