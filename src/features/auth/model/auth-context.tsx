@@ -9,15 +9,15 @@ import {
   useSyncExternalStore,
   ReactNode,
 } from "react";
-import { ApiUser, changePasswordApi, loginApi, meApi, registerApi } from "@/shared/api/auth";
+import { ApiUser, changePasswordApi, loginApi, logoutApi, meApi, registerApi } from "@/shared/api/auth";
 import { ApiError } from "@/shared/api/client";
 
-const TOKEN_KEY = "eco_token";
-const USER_KEY = "eco_user";
+const SESSION_FLAG = "session";
 
 type AuthSnapshot = {
   user: ApiUser | null;
   token: string | null;
+  ready: boolean;
 };
 
 interface AuthContextValue {
@@ -41,7 +41,7 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-const SERVER_AUTH: AuthSnapshot = { user: null, token: null };
+const SERVER_AUTH: AuthSnapshot = { user: null, token: null, ready: false };
 
 let authSnapshot: AuthSnapshot = SERVER_AUTH;
 let authHydrated = false;
@@ -51,17 +51,13 @@ function emitAuth() {
   authListeners.forEach((listener) => listener());
 }
 
-function readStoredAuth(): AuthSnapshot {
+function clearLegacyToken() {
   try {
-    const token = localStorage.getItem(TOKEN_KEY);
-    const rawUser = localStorage.getItem(USER_KEY);
-    if (token && rawUser) {
-      return { token, user: JSON.parse(rawUser) as ApiUser };
-    }
+    localStorage.removeItem("eco_token");
+    localStorage.removeItem("eco_user");
   } catch {
-    /* ignore broken storage */
+    /* ignore */
   }
-  return SERVER_AUTH;
 }
 
 function subscribeAuth(listener: () => void) {
@@ -73,7 +69,8 @@ function subscribeAuth(listener: () => void) {
 
 function getAuthSnapshot() {
   if (!authHydrated) {
-    authSnapshot = readStoredAuth();
+    clearLegacyToken();
+    authSnapshot = SERVER_AUTH;
     authHydrated = true;
   }
   return authSnapshot;
@@ -86,17 +83,7 @@ function getServerAuthSnapshot() {
 function writeAuth(next: AuthSnapshot) {
   authSnapshot = next;
   authHydrated = true;
-  try {
-    if (next.token && next.user) {
-      localStorage.setItem(TOKEN_KEY, next.token);
-      localStorage.setItem(USER_KEY, JSON.stringify(next.user));
-    } else {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(USER_KEY);
-    }
-  } catch {
-    /* ignore */
-  }
+  clearLegacyToken();
   emitAuth();
 }
 
@@ -117,24 +104,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isClient = useSyncExternalStore(subscribeClient, getClientSnapshot, getServerClientSnapshot);
 
   useEffect(() => {
-    if (!snapshot.token) return;
+    if (snapshot.ready) return;
     let cancelled = false;
-    meApi(snapshot.token)
+    meApi()
       .then((res) => {
-        if (!cancelled) writeAuth({ token: snapshot.token, user: res.user });
+        if (!cancelled) writeAuth({ token: SESSION_FLAG, user: res.user, ready: true });
       })
       .catch(() => {
-        if (!cancelled) writeAuth(SERVER_AUTH);
+        if (!cancelled) writeAuth({ user: null, token: null, ready: true });
       });
     return () => {
       cancelled = true;
     };
-  }, [snapshot.token]);
+  }, [snapshot.ready]);
 
   const login = useCallback(async (email: string, password: string) => {
     try {
       const res = await loginApi(email, password);
-      writeAuth({ token: res.token, user: res.user });
+      writeAuth({ token: SESSION_FLAG, user: res.user, ready: true });
       return { ok: true };
     } catch (e) {
       const msg = e instanceof ApiError ? e.message : "Ошибка входа";
@@ -146,7 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (data: { email: string; password: string; name: string; phone?: string }) => {
       try {
         const res = await registerApi(data);
-        writeAuth({ token: res.token, user: res.user });
+        writeAuth({ token: SESSION_FLAG, user: res.user, ready: true });
         return { ok: true };
       } catch (e) {
         const msg = e instanceof ApiError ? e.message : "Ошибка регистрации";
@@ -157,15 +144,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const logout = useCallback(() => {
-    writeAuth(SERVER_AUTH);
+    writeAuth({ user: null, token: null, ready: true });
+    void logoutApi().catch(() => {
+      /* cookie could already be gone */
+    });
   }, []);
 
   const changePassword = useCallback(
     async (currentPassword: string, newPassword: string) => {
       if (!snapshot.token) return { ok: false, error: "Нужно войти" };
       try {
-        const res = await changePasswordApi(snapshot.token, currentPassword, newPassword);
-        writeAuth({ token: res.token, user: res.user });
+        const res = await changePasswordApi(currentPassword, newPassword);
+        writeAuth({ token: SESSION_FLAG, user: res.user, ready: true });
         return { ok: true };
       } catch (e) {
         const msg = e instanceof ApiError ? e.message : "Не удалось сменить пароль";
@@ -181,13 +171,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       token: snapshot.token,
       isAdmin: snapshot.user?.role === "admin" || snapshot.user?.role === "manager",
       isAuthenticated: !!snapshot.user && !!snapshot.token,
-      loading: !isClient,
+      loading: !isClient || !snapshot.ready,
       login,
       register,
       logout,
       changePassword,
     }),
-    [snapshot.user, snapshot.token, isClient, login, register, logout, changePassword]
+    [snapshot.user, snapshot.token, snapshot.ready, isClient, login, register, logout, changePassword]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

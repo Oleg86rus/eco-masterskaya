@@ -88,14 +88,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       writeCart(
         prev.map((i) =>
           i.id === existing.id
-            ? { ...i, quantity: i.quantity + (payload.quantity ?? 1) }
+            ? { ...i, quantity: Math.min(99, i.quantity + (payload.quantity ?? 1)) }
             : i
         )
       );
       return;
     }
     const id = `${payload.type}-${payload.refId}-${payload.variantLabel ?? "default"}-${Date.now()}`;
-    writeCart([...prev, { ...payload, id, quantity: payload.quantity ?? 1 }]);
+    writeCart([...prev, { ...payload, id, quantity: Math.min(99, Math.max(1, payload.quantity ?? 1)) }]);
   }, []);
 
   const removeItem = useCallback((id: string) => {
@@ -107,7 +107,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       writeCart(getCartSnapshot().filter((i) => i.id !== id));
       return;
     }
-    writeCart(getCartSnapshot().map((i) => (i.id === id ? { ...i, quantity } : i)));
+    const nextQuantity = Math.min(99, Math.max(1, Math.floor(quantity)));
+    writeCart(getCartSnapshot().map((i) => (i.id === id ? { ...i, quantity: nextQuantity } : i)));
   }, []);
 
   const clear = useCallback(() => writeCart([]), []);

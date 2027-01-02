@@ -1,8 +1,28 @@
 const BanyaService = require("../models/BanyaService");
+const mongoose = require("mongoose");
 const { readDiscount, promoLabel } = require("../lib/discount");
+const { asQueryString, pick, isStaff } = require("../lib/query");
+const { sendError } = require("../lib/http");
+
+const FIELDS = [
+  "slug",
+  "name",
+  "duration",
+  "price",
+  "oldPrice",
+  "promo",
+  "discountPercent",
+  "discount",
+  "masterPrice",
+  "description",
+  "includes",
+  "images",
+  "isActive",
+  "sortOrder",
+];
 
 function withDiscount(body) {
-  const next = { ...body };
+  const next = pick(body, FIELDS);
   if (next.masterPrice !== undefined) {
     next.masterPrice = Math.max(0, Number(next.masterPrice) || 0);
   }
@@ -12,32 +32,41 @@ function withDiscount(body) {
     next.promo = promoLabel(discount, next.masterPrice);
     next.oldPrice = discount ? Number(next.price) || 0 : 0;
   }
+  delete next.discount;
+  if (Array.isArray(next.includes)) {
+    next.includes = next.includes.map((item) => String(item || "").slice(0, 200)).filter(Boolean);
+  }
+  if (Array.isArray(next.images)) {
+    next.images = next.images.map((url) => String(url || "").slice(0, 500)).filter(Boolean);
+  }
   return next;
 }
 
 async function list(req, res) {
   try {
-    const filter = req.query.all === "1" && req.user?.role === "admin" ? {} : { isActive: true };
+    const filter = asQueryString(req.query.all, 4) === "1" && req.user?.role === "admin" ? {} : { isActive: true };
     const items = await BanyaService.find(filter).sort({ sortOrder: 1, name: 1 });
     res.json(items);
   } catch (e) {
-    res.status(500).json({ message: e.message });
+    sendError(res, e, "Не удалось загрузить услуги");
   }
 }
 
 async function getOne(req, res) {
   try {
-    const mongoose = require("mongoose");
-    const id = req.params.id;
+    const id = asQueryString(req.params.id, 80);
+    if (!id) return res.status(404).json({ message: "Услуга не найдена" });
     const filter =
       mongoose.Types.ObjectId.isValid(id) && String(new mongoose.Types.ObjectId(id)) === id
         ? { $or: [{ _id: id }, { slug: id }] }
         : { slug: id };
     const item = await BanyaService.findOne(filter);
-    if (!item) return res.status(404).json({ message: "Услуга не найдена" });
+    if (!item || (item.isActive === false && !isStaff(req.user))) {
+      return res.status(404).json({ message: "Услуга не найдена" });
+    }
     res.json(item);
   } catch (e) {
-    res.status(500).json({ message: e.message });
+    sendError(res, e, "Не удалось загрузить услугу");
   }
 }
 
@@ -46,7 +75,7 @@ async function create(req, res) {
     const item = await BanyaService.create(withDiscount(req.body));
     res.status(201).json(item);
   } catch (e) {
-    res.status(400).json({ message: e.message });
+    sendError(res, e, "Не удалось создать услугу", 400);
   }
 }
 
@@ -58,10 +87,7 @@ async function update(req, res) {
       if (current) {
         if (!payload.price) payload.oldPrice = current.price;
         if (payload.masterPrice === undefined) {
-          payload.promo = require("../lib/discount").promoLabel(
-            payload.discountPercent,
-            current.masterPrice
-          );
+          payload.promo = promoLabel(payload.discountPercent, current.masterPrice);
         }
       }
     }
@@ -72,7 +98,7 @@ async function update(req, res) {
     if (!item) return res.status(404).json({ message: "Услуга не найдена" });
     res.json(item);
   } catch (e) {
-    res.status(400).json({ message: e.message });
+    sendError(res, e, "Не удалось обновить услугу", 400);
   }
 }
 
@@ -82,7 +108,7 @@ async function remove(req, res) {
     if (!item) return res.status(404).json({ message: "Услуга не найдена" });
     res.json({ message: "Удалено", id: item._id });
   } catch (e) {
-    res.status(500).json({ message: e.message });
+    sendError(res, e, "Не удалось удалить услугу");
   }
 }
 

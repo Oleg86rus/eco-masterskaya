@@ -10,17 +10,17 @@ const userSchema = new mongoose.Schema(
     role: { type: String, enum: ["customer", "admin", "manager"], default: "customer" },
     isActive: { type: Boolean, default: true },
     passwordChangedAt: { type: Date },
+    sessionVersion: { type: Number, default: 0 },
     passwordResetTokenHash: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
   },
   { timestamps: true }
 );
 
-userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+userSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
   this.password = await bcrypt.hash(this.password, 12);
   if (!this.isNew) this.passwordChangedAt = new Date();
-  next();
 });
 
 userSchema.methods.comparePassword = function (candidate) {

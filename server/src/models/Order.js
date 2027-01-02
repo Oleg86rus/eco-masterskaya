@@ -51,10 +51,11 @@ const orderSchema = new mongoose.Schema(
 );
 
 // Важно: total нужно считать ДО валидации (pre save идёт уже после validate)
-orderSchema.pre("validate", function (next) {
+orderSchema.pre("validate", function () {
   if (!this.orderNumber) {
     const ts = Date.now().toString(36).toUpperCase();
-    this.orderNumber = `ECO-${ts}`;
+    const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+    this.orderNumber = `ECO-${ts}${rand}`;
   }
   const items = this.items || [];
   const subtotal = items.reduce((sum, i) => sum + Number(i.price || 0) * Number(i.quantity || 1), 0);
@@ -63,7 +64,6 @@ orderSchema.pre("validate", function (next) {
   this.subtotal = subtotal;
   this.discountAmount = Math.round(subtotal * (discountPercent / 100));
   this.total = Math.max(0, subtotal - this.discountAmount);
-  next();
 });
 
 orderSchema.statics.ITEM_STATUSES = ITEM_STATUSES;

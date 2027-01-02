@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState } from "react";
+import { Suspense, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Breadcrumbs } from "@/widgets/breadcrumbs/ui/Breadcrumbs";
@@ -11,10 +11,22 @@ import { ApiError } from "@/shared/api/client";
 import { PASSWORD_HINT, validatePassword } from "@/shared/lib/password";
 import { firstError } from "@/shared/lib/field-validation";
 
+function subscribeHash(listener: () => void) {
+  window.addEventListener("hashchange", listener);
+  return () => window.removeEventListener("hashchange", listener);
+}
+
+function readHashToken() {
+  const raw = window.location.hash.replace(/^#/, "");
+  return new URLSearchParams(raw).get("token") || "";
+}
+
 function ResetPasswordForm() {
   const params = useSearchParams();
   const router = useRouter();
-  const token = params.get("token") || "";
+  const queryToken = params.get("token") || "";
+  const hashToken = useSyncExternalStore(subscribeHash, readHashToken, () => "");
+  const token = hashToken || queryToken;
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [errors, setErrors] = useState<{ password?: string; confirm?: string }>({});

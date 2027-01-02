@@ -7,6 +7,7 @@ from datetime import datetime
 ROOT = os.environ.get("PROJECT_ROOT", "/workspace/artifacts/eco-masterskaya")
 OUT = os.environ.get("BACKUP_DIR", "/workspace/artifacts/backups")
 SKIP = {"node_modules", ".next", ".git", "__pycache__"}
+SKIP_FILES = {".env", ".env.local", ".env.production"}
 KEEP = 7
 
 def main():
@@ -18,6 +19,8 @@ def main():
         for dirpath, dirs, files in os.walk(ROOT):
             dirs[:] = [d for d in dirs if d not in SKIP]
             for f in files:
+                if f in SKIP_FILES or f.startswith(".env."):
+                    continue
                 full = os.path.join(dirpath, f)
                 rel = os.path.relpath(full, os.path.dirname(ROOT))
                 z.write(full, rel)

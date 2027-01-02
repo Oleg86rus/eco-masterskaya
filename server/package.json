@@ -8,7 +8,8 @@
     "dev": "NODE_EXTRA_CA_CERTS=./certs/russian_trusted_ca_bundle.pem node --watch --watch-path=./src src/index.js",
     "start": "NODE_EXTRA_CA_CERTS=./certs/russian_trusted_ca_bundle.pem node src/index.js",
     "seed": "node src/seed.js",
-    "test:max": "NODE_EXTRA_CA_CERTS=./certs/russian_trusted_ca_bundle.pem node src/test-max.js"
+    "test:max": "NODE_EXTRA_CA_CERTS=./certs/russian_trusted_ca_bundle.pem node src/test-max.js",
+    "test:security": "node src/security-check.js"
   },
   "engines": {
     "node": ">=20"
@@ -19,10 +20,10 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.9.3",
+    "mongoose": "^9.14.2",
     "morgan": "^1.10.0",
-    "multer": "^1.4.5-lts.1",
+    "multer": "^2.5.0",
     "nodemailer": "^11.4.1",
-    "sharp": "^0.33.5"
+    "sharp": "^0.35.6"
   }
 }
