@@ -4,6 +4,7 @@ const { signToken } = require("../middleware/auth");
 const { validatePassword, normalizeEmail, isValidEmail, validateRegisterName } = require("../lib/password");
 const { isValidPhone, formatPhone, normalizePhone } = require("../lib/phone");
 const { sendPasswordResetEmail } = require("../services/mail");
+const { hasPersonalDataConsent, consentRecord } = require("../lib/consent");
 
 const RESET_TTL_MS = 60 * 60 * 1000;
 const GENERIC_RESET_MESSAGE =
@@ -42,6 +43,9 @@ async function register(req, res) {
     }
     const passwordError = validatePassword(password);
     if (passwordError) return res.status(400).json({ message: passwordError });
+    if (!hasPersonalDataConsent(req.body)) {
+      return res.status(400).json({ message: "Нужно отдельное согласие на обработку персональных данных" });
+    }
 
     const exists = await User.findOne({ email });
     if (exists) return res.status(409).json({ message: "Email уже зарегистрирован" });
@@ -52,6 +56,7 @@ async function register(req, res) {
       name,
       phone: phone ? formatPhone(normalizePhone(phone)) : "",
       role: "customer",
+      ...consentRecord(),
     });
     const token = signToken(user);
     res.status(201).json({ token, user: user.toPublic() });
@@ -94,17 +99,23 @@ async function forgotPassword(req, res) {
     if (!email || !isValidEmail(email)) {
       return res.status(400).json({ message: "Укажите корректный email" });
     }
+    if (!hasPersonalDataConsent(req.body)) {
+      return res.status(400).json({ message: "Нужно отдельное согласие на обработку персональных данных" });
+    }
 
     const user = await User.findOne({ email });
     const payload = { message: GENERIC_RESET_MESSAGE };
 
     if (user && user.isActive) {
       const rawToken = crypto.randomBytes(32).toString("hex");
+      const consent = consentRecord();
       await User.updateOne(
         { _id: user._id },
         {
           passwordResetTokenHash: hashToken(rawToken),
           passwordResetExpires: new Date(Date.now() + RESET_TTL_MS),
+          passwordResetConsentAt: consent.personalDataConsentAt,
+          passwordResetConsentVersion: consent.personalDataConsentVersion,
         }
       );
 

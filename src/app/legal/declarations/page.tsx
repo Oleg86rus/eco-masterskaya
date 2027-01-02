@@ -51,9 +51,11 @@ export default function DeclarationsPage() {
         Декларации соответствия
       </h1>
       <p className="text-text-secondary mb-8 break-words">
-        Продукция {LEGAL.fullName} задекларирована в соответствии с требованиями
-        технических регламентов ЕАЭС (ТР ТС 021/2011, ТР ТС 022/2011, ТР ТС 024/2011).
-        Декларации действуют до 10.09.2029.
+        Ниже опубликованы декларации, файлы которых есть на сайте: горчичное
+        масло, кокосовое масло и смесь растительных масел. На странице указаны
+        номера из этих документов. Ссылки на записи в реестре Росаккредитации
+        будут добавлены после сверки. Для остальных товаров каталога файлы
+        деклараций на сайте пока не опубликованы.
       </p>
 
       <div className="space-y-6">
@@ -81,7 +83,8 @@ export default function DeclarationsPage() {
                 {d.validUntil}
               </div>
               <div>
-                <span className="font-medium text-text">Статус:</span> Действует
+                <span className="font-medium text-text">Срок по опубликованному документу:</span>{" "}
+                до {d.validUntil}. Статус в реестре нужно сверить отдельно.
               </div>
             </dl>
             <a href={d.file} target="_blank" rel="noopener noreferrer" className="block">

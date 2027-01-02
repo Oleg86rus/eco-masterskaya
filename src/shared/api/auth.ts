@@ -25,6 +25,7 @@ export function registerApi(payload: {
   password: string;
   name: string;
   phone?: string;
+  personalDataConsent: boolean;
 }) {
   return api<AuthResponse>("/auth/register", {
     method: "POST",
@@ -36,12 +37,12 @@ export function meApi(token: string) {
   return api<{ user: ApiUser }>("/auth/me", { token });
 }
 
-export function forgotPasswordApi(email: string) {
+export function forgotPasswordApi(email: string, personalDataConsent: boolean) {
   return api<{ message: string; resetUrl?: string; delivery?: string }>(
     "/auth/forgot-password",
     {
       method: "POST",
-      body: { email },
+      body: { email, personalDataConsent },
     }
   );
 }

@@ -18,11 +18,8 @@ export function TrustBar() {
           </span>
           <span className="hidden lg:inline text-white/60">·</span>
           <span className="hidden lg:inline">
-            Масла задекларированы
-            <span className="hidden xl:inline">
-              {" "}
-              (ЕАЭС N RU Д-RU.РА07.В.22665/24 и др.)
-            </span>
+            Декларации на часть масел
+            <span className="hidden xl:inline"> опубликованы на сайте</span>
           </span>
           <span className="text-white/50 lg:hidden">·</span>
           <span className="hidden lg:inline text-white/60">·</span>

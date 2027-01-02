@@ -32,6 +32,7 @@ interface AuthContextValue {
     password: string;
     name: string;
     phone?: string;
+    personalDataConsent: boolean;
   }) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
   changePassword: (
@@ -143,7 +144,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const register = useCallback(
-    async (data: { email: string; password: string; name: string; phone?: string }) => {
+    async (data: {
+      email: string;
+      password: string;
+      name: string;
+      phone?: string;
+      personalDataConsent: boolean;
+    }) => {
       try {
         const res = await registerApi(data);
         writeAuth({ token: res.token, user: res.user });

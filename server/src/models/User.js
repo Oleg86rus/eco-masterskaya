@@ -12,6 +12,11 @@ const userSchema = new mongoose.Schema(
     passwordChangedAt: { type: Date },
     passwordResetTokenHash: { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
+    personalDataConsent: { type: Boolean, default: false },
+    personalDataConsentAt: { type: Date },
+    personalDataConsentVersion: { type: String, default: "" },
+    passwordResetConsentAt: { type: Date },
+    passwordResetConsentVersion: { type: String, default: "" },
   },
   { timestamps: true }
 );

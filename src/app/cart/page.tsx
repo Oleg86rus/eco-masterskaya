@@ -11,6 +11,7 @@ import { ApiError } from "@/shared/api/client";
 import { formatPrice } from "@/shared/lib/utils";
 import { FieldError, fieldClass } from "@/shared/ui/FormField";
 import { firstError, validateName, validatePhone } from "@/shared/lib/field-validation";
+import { ConsentCheckbox } from "@/shared/ui/ConsentCheckbox";
 
 export default function CartPage() {
   const { items, total, updateQuantity, removeItem, clear } = useCart();
@@ -22,7 +23,8 @@ export default function CartPage() {
   const [comment, setComment] = useState("");
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<{ name?: string; phone?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; phone?: string; consent?: string }>({});
+  const [consent, setConsent] = useState(false);
   const [pending, setPending] = useState(false);
 
   const submit = async (e: React.FormEvent) => {
@@ -31,6 +33,7 @@ export default function CartPage() {
     const next = {
       name: validateName(name) ?? undefined,
       phone: validatePhone(phone) ?? undefined,
+      consent: consent ? undefined : "Отметьте согласие на обработку персональных данных",
     };
     setFieldErrors(next);
     if (firstError(next)) return;
@@ -46,6 +49,7 @@ export default function CartPage() {
           customerPhone: phone.trim(),
           customerEmail: user?.email,
           comment: comment.trim() || undefined,
+          personalDataConsent: true,
           items: items.map((i) => ({
             type: i.type,
             product: i.type === "product" ? i.refId : undefined,
@@ -84,6 +88,11 @@ export default function CartPage() {
           <p className="text-text-secondary mb-2">Номер: <strong>{done}</strong></p>
           <p className="text-text-secondary mb-6 break-words">
             Заявка сохранена на сервере. Мы свяжемся с вами для подтверждения.
+            Цена заявки — цена на сайте в момент отправки. Условия заказа и возврата — в{" "}
+            <Link href="/legal/offer" className="text-primary hover:underline">
+              публичной оферте
+            </Link>
+            .
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/products"><Button>В каталог</Button></Link>
@@ -165,6 +174,22 @@ export default function CartPage() {
               <FieldError id="cart-phone-error" message={fieldErrors.phone} />
             </div>
             <textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Комментарий" rows={3} className="w-full px-4 py-3 rounded-[12px] border border-border bg-cream focus:outline-none focus:border-primary resize-none min-w-0" />
+            <ConsentCheckbox
+              id="cart-consent"
+              checked={consent}
+              onChange={(value) => {
+                setConsent(value);
+                setFieldErrors((prev) => ({ ...prev, consent: undefined }));
+              }}
+              error={fieldErrors.consent}
+            />
+            <p className="text-sm text-text-secondary">
+              Отправляя заявку, вы принимаете{" "}
+              <Link href="/legal/offer" className="text-primary hover:underline">
+                публичную оферту
+              </Link>
+              . Цена — та, что указана на сайте в момент отправки.
+            </p>
             {error && <p className="text-sm text-red-600 break-words">{error}</p>}
             <Button type="submit" fullWidth size="lg" disabled={pending}>
               {pending ? "Отправка…" : "Оставить заявку"}

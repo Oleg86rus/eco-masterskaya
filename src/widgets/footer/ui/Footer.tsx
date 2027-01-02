@@ -127,10 +127,20 @@ export function Footer() {
               </Suspense>{" "}
               {SITE_NAME}
             </div>
-            <div>{LEGAL.shortName}</div>
+            <div>{LEGAL.fullName}</div>
             <div>ИНН {LEGAL.inn}</div>
             <div>ОГРНИП {LEGAL.ogrnip}</div>
             <div>{LEGAL.address}</div>
+            <div>
+              <a href={`tel:${LEGAL.phoneRaw}`} className="hover:text-white">
+                {LEGAL.phone}
+              </a>
+            </div>
+            <div>
+              <a href={`mailto:${LEGAL.email}`} className="hover:text-white break-all">
+                {LEGAL.email}
+              </a>
+            </div>
           </div>
           <div className="flex flex-col gap-1">
             <Link href="/legal/privacy" className="hover:text-white">

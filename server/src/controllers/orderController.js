@@ -5,6 +5,7 @@ const BanyaService = require("../models/BanyaService");
 const { isValidPhone } = require("../lib/phone");
 const { applyDiscount, applyServiceDiscount } = require("../lib/discount");
 const { upsertCustomer } = require("./crmController");
+const { hasPersonalDataConsent, consentRecord } = require("../lib/consent");
 
 async function resolveItemPrice(item) {
   if (item.type === "service" || item.service) {
@@ -64,6 +65,12 @@ async function create(req, res) {
     if (!isValidPhone(customerPhone)) {
       return res.status(400).json({ message: "Укажите телефон в формате +7 900 000-00-00" });
     }
+    const staffRole = req.user && (req.user.role === "admin" || req.user.role === "manager");
+    // Корзина всегда присылает personalDataConsent. Заявка из CRM этого поля не содержит.
+    const staffOrder = Boolean(staffRole) && req.body.personalDataConsent === undefined;
+    if (!staffOrder && !hasPersonalDataConsent(req.body)) {
+      return res.status(400).json({ message: "Нужно отдельное согласие на обработку персональных данных" });
+    }
 
     const mappedItems = [];
     for (const i of items) {
@@ -98,6 +105,9 @@ async function create(req, res) {
       discountPercent,
       total,
       comment: comment || "",
+      ...(hasPersonalDataConsent(req.body)
+        ? { ...consentRecord(), consentSource: "site" }
+        : { personalDataConsent: false, consentSource: "staff" }),
       status: "new",
       crmStatus: "Новое обращение",
       source: req.body.source || "Сайт",

@@ -1,5 +1,7 @@
 const { notifyAll, formatContactText } = require("../services/notify");
 const { isValidPhone } = require("../lib/phone");
+const { hasPersonalDataConsent, consentRecord } = require("../lib/consent");
+const ContactRequest = require("../models/ContactRequest");
 
 const DEFAULT_CONTACT_MESSAGE = "прошу перезвонить для уточнения заказа.";
 
@@ -20,12 +22,24 @@ async function submitContact(req, res) {
     if (!isValidPhone(phone)) {
       return res.status(400).json({ message: "Укажите телефон в формате +7 900 000-00-00" });
     }
+    if (!hasPersonalDataConsent(req.body)) {
+      return res.status(400).json({ message: "Нужно отдельное согласие на обработку персональных данных" });
+    }
+
+    const trimmedMessage = String(message || "").trim() || DEFAULT_CONTACT_MESSAGE;
+    await ContactRequest.create({
+      name: trimmedName,
+      phone,
+      email: String(email || "").trim(),
+      message: trimmedMessage,
+      ...consentRecord(),
+    });
 
     const text = formatContactText({
       name: trimmedName,
       phone,
       email,
-      message: String(message || "").trim() || DEFAULT_CONTACT_MESSAGE,
+      message: trimmedMessage,
     });
     const results = await notifyAll(text);
     const sent = results.filter((r) => r.ok);
