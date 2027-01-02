@@ -55,7 +55,7 @@ export function ProductAddPanel({ product }: Props) {
                   key={v._id}
                   type="button"
                   onClick={() => setSelectedId(v._id)}
-                  className={`px-3 py-2 rounded-[10px] border text-sm transition-colors ${
+                  className={`min-h-11 px-3 py-2 rounded-[12px] border text-sm transition-colors ${
                     active
                       ? "border-primary text-primary bg-primary/5"
                       : "border-border hover:border-primary"

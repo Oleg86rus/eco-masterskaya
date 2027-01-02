@@ -118,10 +118,10 @@ export default function CartPage() {
                   <div className="text-primary font-semibold mt-1">{formatPrice(item.price)}</div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <button type="button" className="w-9 h-9 rounded-lg border border-border" onClick={() => updateQuantity(item.id, item.quantity - 1)}>−</button>
+                  <button type="button" className="w-11 h-11 rounded-[12px] border border-border" aria-label="Уменьшить количество" onClick={() => updateQuantity(item.id, item.quantity - 1)}>−</button>
                   <span className="w-8 text-center font-medium">{item.quantity}</span>
-                  <button type="button" className="w-9 h-9 rounded-lg border border-border" onClick={() => updateQuantity(item.id, item.quantity + 1)}>+</button>
-                  <button type="button" className="ml-2 text-sm text-text-secondary hover:text-red-600" onClick={() => removeItem(item.id)}>Удалить</button>
+                  <button type="button" className="w-11 h-11 rounded-[12px] border border-border" aria-label="Увеличить количество" onClick={() => updateQuantity(item.id, item.quantity + 1)}>+</button>
+                  <button type="button" className="ml-2 min-h-11 px-2 text-sm text-text-secondary hover:text-red-600" onClick={() => removeItem(item.id)}>Удалить</button>
                 </div>
               </li>
             ))}

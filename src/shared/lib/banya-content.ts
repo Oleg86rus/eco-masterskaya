@@ -13,8 +13,8 @@ export const BANYA_LINKS = {
 
 export const BANYA_GALLERY = [
   {
-    src: "/images/banya/parnaya-interior.jpg",
-    alt: "Парная: веники, шапки, деревянная отделка",
+    src: "/images/banya-sauna.png",
+    alt: "Парная: деревянная отделка и мягкий пар",
   },
   {
     src: "/images/banya/veniki-assortment.jpg",
@@ -26,15 +26,15 @@ export const BANYA_GALLERY = [
   },
   {
     src: "/images/banya/veniki-green.jpg",
-    alt: "Хвойные и лиственные веники",
+    alt: "Цитрусы для свежего сока после парения",
   },
   {
     src: "/images/banya/citrus.jpg",
-    alt: "Цитрусы для свежевыжатого сока: шнековая соковыжималка, минеральная газированная вода",
+    alt: "Кушетка в зоне отдыха банного пространства",
   },
   {
     src: "/images/banya/rest-couch.jpg",
-    alt: "Зона отдыха в банном пространстве",
+    alt: "Банные шапки, веники и принадлежности на полке",
   },
 ] as const;
 

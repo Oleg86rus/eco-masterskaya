@@ -92,7 +92,7 @@ function WriteMenu({
   };
 
   return (
-    <div ref={rootRef} className={compact ? "" : "relative hidden xl:block"}>
+    <div ref={rootRef} className={compact ? "" : "relative hidden lg:block"}>
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
@@ -196,7 +196,7 @@ export function Header() {
           <span className="truncate lg:whitespace-nowrap text-[15px] lg:text-lg">{SITE_NAME}</span>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-4 xl:gap-5">
+        <nav className="hidden lg:flex items-center gap-3 xl:gap-5">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -218,7 +218,7 @@ export function Header() {
           </Link>
           <Link
             href="/cart"
-            className="relative text-sm font-medium bg-primary text-white px-4 py-2 rounded-[10px] hover:bg-primary-hover transition-colors whitespace-nowrap"
+            className="relative text-sm font-medium bg-primary text-white px-4 py-2 rounded-[12px] hover:bg-primary-hover transition-colors whitespace-nowrap"
           >
             Корзина
             {cartCount > 0 && (
@@ -256,7 +256,7 @@ export function Header() {
           <Link
             href="/favorites"
             aria-label={favoritesCount > 0 ? `Избранное, ${favoritesCount}` : "Избранное"}
-            className="relative p-2 text-text"
+            className="relative inline-flex items-center justify-center min-w-11 min-h-11 text-text"
           >
             <HeartIcon />
             <CountBadge count={favoritesCount} />
@@ -264,14 +264,14 @@ export function Header() {
           <Link
             href="/cart"
             aria-label={cartCount > 0 ? `Корзина, ${cartCount}` : "Корзина"}
-            className="relative p-2 text-text"
+            className="relative inline-flex items-center justify-center min-w-11 min-h-11 text-text"
           >
             <CartIcon />
             <CountBadge count={cartCount} />
           </Link>
           <button
             type="button"
-            className="p-2 -mr-1 text-text"
+            className="inline-flex items-center justify-center min-w-11 min-h-11 -mr-1 text-text"
             onClick={() => setOpen(!open)}
             aria-label={open ? "Закрыть меню" : "Меню"}
             aria-expanded={open}

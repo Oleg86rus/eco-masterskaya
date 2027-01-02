@@ -129,11 +129,12 @@ export default function CategoryPageClient() {
           className="flex-1 h-11 px-4 rounded-[12px] border border-border bg-white focus:outline-none focus:border-primary min-w-0"
           aria-label="Поиск товаров"
         />
-        <label className="inline-flex items-center gap-2 h-11 px-3 rounded-[12px] border border-border bg-white text-sm whitespace-nowrap">
+        <label className="inline-flex items-center gap-2 h-11 px-3 rounded-[12px] border border-border bg-white text-sm whitespace-nowrap cursor-pointer select-none">
           <input
             type="checkbox"
             checked={onlyStock}
             onChange={(e) => setOnlyStock(e.target.checked)}
+            className="h-4 w-4 shrink-0"
           />
           В наличии
         </label>
@@ -141,7 +142,7 @@ export default function CategoryPageClient() {
           <select
             value={volume}
             onChange={(e) => setVolume(e.target.value)}
-            className="h-11 px-3 rounded-[12px] border border-border bg-white text-sm"
+            className="h-11 w-full sm:w-auto sm:min-w-[10.75rem] px-3 rounded-[12px] border border-border bg-white text-sm focus:outline-none focus:border-primary"
             aria-label="Объём"
           >
             <option value="">Все объёмы</option>

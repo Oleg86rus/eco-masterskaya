@@ -30,7 +30,7 @@ export function TrustBar() {
             href={PRODUCT_REVIEW_LINKS.yandexReviews}
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:underline whitespace-nowrap shrink-0"
+            className="inline-flex min-h-8 items-center hover:underline whitespace-nowrap shrink-0"
           >
             <span className="text-amber-300">★</span> {PRODUCT_RATING.score}
             <span className="hidden lg:inline"> · {PRODUCT_RATING.count} отзывов</span>
@@ -39,7 +39,7 @@ export function TrustBar() {
         <div className="flex items-center gap-x-3 shrink-0">
           <Link
             href="/legal/declarations"
-            className="underline underline-offset-2 hover:text-white/90 whitespace-nowrap"
+            className="inline-flex min-h-8 items-center underline underline-offset-2 hover:text-white/90 whitespace-nowrap"
           >
             <span className="lg:hidden">Документы</span>
             <span className="hidden lg:inline">Документы →</span>

@@ -232,7 +232,7 @@ export default function HomePageClient() {
                 <button
                   type="button"
                   onClick={() => setClipPage((p) => (p - 1 + clipPages) % clipPages)}
-                  className="w-9 h-9 rounded-full border border-border bg-white text-primary hover:bg-cream"
+                  className="w-11 h-11 rounded-full border border-border bg-white text-primary hover:bg-cream"
                   aria-label="Предыдущие клипы"
                 >
                   ←
@@ -244,14 +244,16 @@ export default function HomePageClient() {
                       type="button"
                       onClick={() => setClipPage(i)}
                       aria-label={`Страница ${i + 1}`}
-                      className={`w-2 h-2 rounded-full ${i === clipPage ? "bg-primary" : "bg-border"}`}
-                    />
+                      className="inline-flex items-center justify-center w-8 h-8"
+                    >
+                      <span className={`w-2 h-2 rounded-full ${i === clipPage ? "bg-primary" : "bg-border"}`} />
+                    </button>
                   ))}
                 </div>
                 <button
                   type="button"
                   onClick={() => setClipPage((p) => (p + 1) % clipPages)}
-                  className="w-9 h-9 rounded-full border border-border bg-white text-primary hover:bg-cream"
+                  className="w-11 h-11 rounded-full border border-border bg-white text-primary hover:bg-cream"
                   aria-label="Следующие клипы"
                 >
                   →

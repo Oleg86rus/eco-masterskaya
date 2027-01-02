@@ -73,11 +73,11 @@ export function Footer() {
         <div>
           <div className="font-medium mb-3">Разделы</div>
           <ul className="space-y-2 text-sm text-white/80">
-            <li><Link href="/products" className="hover:text-white">Продукция</Link></li>
-            <li><Link href="/banya" className="hover:text-white">Парение</Link></li>
-            <li><Link href="/about" className="hover:text-white">О мастерской</Link></li>
-            <li><Link href="/contacts" className="hover:text-white">Контакты</Link></li>
-            <li><Link href="/cabinet" className="hover:text-white">Личный кабинет</Link></li>
+            <li><Link href="/products" className="inline-flex min-h-11 items-center hover:text-white">Продукция</Link></li>
+            <li><Link href="/banya" className="inline-flex min-h-11 items-center hover:text-white">Парение</Link></li>
+            <li><Link href="/about" className="inline-flex min-h-11 items-center hover:text-white">О мастерской</Link></li>
+            <li><Link href="/contacts" className="inline-flex min-h-11 items-center hover:text-white">Контакты</Link></li>
+            <li><Link href="/cabinet" className="inline-flex min-h-11 items-center hover:text-white">Личный кабинет</Link></li>
           </ul>
         </div>
 
@@ -132,20 +132,20 @@ export function Footer() {
             <div>ОГРНИП {LEGAL.ogrnip}</div>
             <div>{LEGAL.address}</div>
           </div>
-          <div className="flex flex-col gap-1">
-            <Link href="/legal/privacy" className="hover:text-white">
+          <div className="flex flex-col">
+            <Link href="/legal/privacy" className="inline-flex min-h-11 items-center hover:text-white">
               Политика конфиденциальности
             </Link>
-            <Link href="/legal/consent" className="hover:text-white">
+            <Link href="/legal/consent" className="inline-flex min-h-11 items-center hover:text-white">
               Согласие на обработку ПДн
             </Link>
-            <Link href="/legal/offer" className="hover:text-white">
+            <Link href="/legal/offer" className="inline-flex min-h-11 items-center hover:text-white">
               Публичная оферта
             </Link>
-            <Link href="/legal/declarations" className="hover:text-white">
+            <Link href="/legal/declarations" className="inline-flex min-h-11 items-center hover:text-white">
               Декларации соответствия
             </Link>
-            <Link href="/legal/renouncement" className="hover:text-white">
+            <Link href="/legal/renouncement" className="inline-flex min-h-11 items-center hover:text-white">
               Важная информация
             </Link>
           </div>

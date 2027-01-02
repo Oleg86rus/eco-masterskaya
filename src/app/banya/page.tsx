@@ -46,14 +46,14 @@ export default function BanyaPage() {
     <main>
       <div className="relative h-52 sm:h-72 md:h-80 bg-primary overflow-hidden">
         <Image
-          src="/images/banya/parnaya-interior.jpg"
+          src="/images/banya-sauna.png"
           alt="Парная Эко-мастерской"
           fill
-          className="object-cover opacity-70"
+          className="object-cover"
           priority
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-primary/80 to-primary/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/55 to-primary/35" />
         <div className="absolute inset-0 flex flex-col items-center justify-center text-white text-center px-4">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold break-words">
             Парение
@@ -148,7 +148,7 @@ export default function BanyaPage() {
               <button
                 type="button"
                 onClick={() => setVideoPage((p) => (p - 1 + videoPages) % videoPages)}
-                className="w-9 h-9 rounded-full border border-border bg-white text-primary hover:bg-cream"
+                className="w-11 h-11 rounded-full border border-border bg-white text-primary hover:bg-cream"
                 aria-label="Предыдущие видео"
               >
                 ←
@@ -160,14 +160,16 @@ export default function BanyaPage() {
                     type="button"
                     onClick={() => setVideoPage(i)}
                     aria-label={`Страница ${i + 1}`}
-                    className={`w-2 h-2 rounded-full ${i === videoPage ? "bg-primary" : "bg-border"}`}
-                  />
+                    className="inline-flex items-center justify-center w-8 h-8"
+                  >
+                    <span className={`w-2 h-2 rounded-full ${i === videoPage ? "bg-primary" : "bg-border"}`} />
+                  </button>
                 ))}
               </div>
               <button
                 type="button"
                 onClick={() => setVideoPage((p) => (p + 1) % videoPages)}
-                className="w-9 h-9 rounded-full border border-border bg-white text-primary hover:bg-cream"
+                className="w-11 h-11 rounded-full border border-border bg-white text-primary hover:bg-cream"
                 aria-label="Следующие видео"
               >
                 →
