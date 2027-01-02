@@ -127,7 +127,32 @@ a.group:hover img,
 }
 
 button:focus-visible,
-a:focus-visible {
-  outline: 2px solid var(--color-primary, #1B5E3B);
+a:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-primary, #2F5D45);
   outline-offset: 2px;
+}
+
+/* Native select arrows sit on the border and ignore the form radius.
+   Draw the same chevron used by the rest of the storefront, with inset. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'><path d='M1.2 1.6L6 6.4L10.8 1.6' stroke='%232F5D45' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 0.75rem 0.5rem;
+  padding-right: 2.35rem !important;
+  cursor: pointer;
+}
+
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--color-primary);
 }

@@ -20,15 +20,15 @@ export function ProductContactButtons({ productName: _productName, className }: 
           href={maxLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-10 px-4 items-center rounded-[10px] bg-primary text-white text-sm font-medium hover:bg-primary-hover"
+          className="inline-flex h-11 px-4 items-center rounded-[12px] bg-primary text-white text-sm font-medium hover:bg-primary-hover"
         >
-          Max
+          MAX
         </a>
         <a
           href={tgLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-10 px-4 items-center rounded-[10px] bg-[#229ED9]/15 text-[#1a7fb3] text-sm font-medium hover:bg-[#229ED9]/25"
+          className="inline-flex h-11 px-4 items-center rounded-[12px] bg-[#229ED9]/15 text-[#1a7fb3] text-sm font-medium hover:bg-[#229ED9]/25"
         >
           Telegram
         </a>
@@ -36,7 +36,7 @@ export function ProductContactButtons({ productName: _productName, className }: 
           href={vkLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex h-10 px-4 items-center rounded-[10px] bg-[#0077FF]/15 text-[#0077FF] text-sm font-medium hover:bg-[#0077FF]/25"
+          className="inline-flex h-11 px-4 items-center rounded-[12px] bg-[#0077FF]/15 text-[#0077FF] text-sm font-medium hover:bg-[#0077FF]/25"
         >
           ВК
         </a>

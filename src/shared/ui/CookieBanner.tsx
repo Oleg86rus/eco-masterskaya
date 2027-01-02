@@ -47,7 +47,7 @@ export function CookieBanner() {
         </p>
         <button
           type="button"
-          className="h-10 px-5 rounded-[12px] bg-primary text-white text-sm font-medium shrink-0"
+          className="h-11 px-5 rounded-[12px] bg-primary text-white text-sm font-medium shrink-0"
           onClick={() => {
             try {
               localStorage.setItem(KEY, "1");

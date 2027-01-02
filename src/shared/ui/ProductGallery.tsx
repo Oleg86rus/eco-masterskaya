@@ -25,7 +25,7 @@ export function ProductGallery({
           <>
             <button
               type="button"
-              className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow text-lg"
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 shadow text-lg"
               onClick={() => setIdx((i) => (i - 1 + list.length) % list.length)}
               aria-label="Предыдущее фото"
             >
@@ -33,7 +33,7 @@ export function ProductGallery({
             </button>
             <button
               type="button"
-              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 shadow text-lg"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/90 shadow text-lg"
               onClick={() => setIdx((i) => (i + 1) % list.length)}
               aria-label="Следующее фото"
             >
