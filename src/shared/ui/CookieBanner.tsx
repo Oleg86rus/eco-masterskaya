@@ -38,10 +38,10 @@ export function CookieBanner() {
     <div className="fixed bottom-0 inset-x-0 z-[90] p-4 pointer-events-none">
       <div className="max-w-3xl mx-auto bg-white border border-border shadow-lg rounded-[16px] p-4 sm:p-5 pointer-events-auto flex flex-col sm:flex-row gap-3 sm:items-center">
         <p className="text-sm text-text-secondary flex-1 break-words">
-          Мы используем cookie для работы сайта и корзины. Продолжая пользоваться
-          сайтом, вы соглашаетесь с{" "}
+          Сайт хранит в браузере корзину, избранное и вход. Это нужно для работы
+          сайта и не заменяет согласие на формах. Подробнее — в{" "}
           <Link href="/legal/privacy" className="text-primary hover:underline">
-            политикой конфиденциальности
+            политике конфиденциальности
           </Link>
           .
         </p>

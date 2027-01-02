@@ -47,6 +47,7 @@ export type CreateOrderPayload = {
   customerEmail?: string;
   comment?: string;
   source?: string;
+  personalDataConsent?: boolean;
   items: Array<{
     type: "product" | "service";
     product?: string;

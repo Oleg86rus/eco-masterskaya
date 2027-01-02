@@ -10,7 +10,7 @@ const QUESTIONS = [
     options: [
       { id: "kitchen", label: "Для кухни и салатов" },
       { id: "care", label: "Для ухода за кожей и волосами" },
-      { id: "health", label: "Для здоровья" },
+      { id: "health", label: "Для повседневного рациона" },
       { id: "gift", label: "В подарок" },
     ],
   },

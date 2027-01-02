@@ -29,6 +29,7 @@ import { getProductImageAlt } from "@/shared/lib/product-seo-copy";
 import {
   DECLARATION_NOTICE,
   COLD_PRESS_OIL_TEXT,
+  PRODUCT_DECLARATIONS,
 } from "@/shared/lib/product-content";
 import {
   buildProductJsonLd,
@@ -220,9 +221,20 @@ export default function ProductPageClient() {
                 </div>
                 <div className="mt-6 bg-primary/5 border border-primary/20 rounded-[16px] p-5">
                   <h2 className="font-semibold text-lg mb-2 text-primary">{DECLARATION_NOTICE.title}</h2>
-                  <p className="text-text-secondary text-sm leading-relaxed break-words">
-                    {DECLARATION_NOTICE.full}
-                  </p>
+                  {PRODUCT_DECLARATIONS[slug] ? (
+                    <p className="text-text-secondary text-sm leading-relaxed break-words">
+                      {PRODUCT_DECLARATIONS[slug].product}. Номер декларации:{" "}
+                      {PRODUCT_DECLARATIONS[slug].number}. Ссылка на запись в реестре
+                      появится после сверки номера. Сейчас можно открыть опубликованный
+                      документ.
+                    </p>
+                  ) : (
+                    <p className="text-text-secondary text-sm leading-relaxed break-words">
+                      Номер декларации именно для этого масла в материалах сайта не
+                      указан. На сайте опубликованы декларации на горчичное масло,
+                      кокосовое масло и смесь растительных масел.
+                    </p>
+                  )}
                   <Link href={DECLARATION_NOTICE.link} className="inline-block mt-3 text-primary text-sm hover:underline">
                     Смотреть документы →
                   </Link>

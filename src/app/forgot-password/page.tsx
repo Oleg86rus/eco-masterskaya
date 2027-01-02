@@ -8,6 +8,7 @@ import { FieldError, fieldClass } from "@/shared/ui/FormField";
 import { forgotPasswordApi } from "@/shared/api/auth";
 import { ApiError } from "@/shared/api/client";
 import { validateEmail } from "@/shared/lib/field-validation";
+import { ConsentCheckbox } from "@/shared/ui/ConsentCheckbox";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -17,6 +18,8 @@ export default function ForgotPasswordPage() {
   const [resetUrl, setResetUrl] = useState("");
   const [delivery, setDelivery] = useState("");
   const [pending, setPending] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState("");
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,10 +30,15 @@ export default function ForgotPasswordPage() {
     const nextEmailError = validateEmail(email);
     setEmailError(nextEmailError ?? "");
     if (nextEmailError) return;
+    if (!consent) {
+      setConsentError("Отметьте согласие на обработку персональных данных");
+      return;
+    }
+    setConsentError("");
 
     setPending(true);
     try {
-      const res = await forgotPasswordApi(email);
+      const res = await forgotPasswordApi(email, true);
       setMessage(res.message);
       if (res.resetUrl) setResetUrl(res.resetUrl);
       if (res.delivery) setDelivery(res.delivery);
@@ -72,6 +80,15 @@ export default function ForgotPasswordPage() {
           />
           <FieldError id="forgot-email-error" message={emailError} />
         </div>
+        <ConsentCheckbox
+          id="forgot-consent"
+          checked={consent}
+          onChange={(value) => {
+            setConsent(value);
+            setConsentError("");
+          }}
+          error={consentError}
+        />
         {error && <p className="text-sm text-red-600">{error}</p>}
         {message && <p className="text-sm text-primary">{message}</p>}
         {resetUrl && (

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Breadcrumbs } from "@/widgets/breadcrumbs/ui/Breadcrumbs";
 import { Button } from "@/shared/ui/Button";
 import { FieldError, fieldClass } from "@/shared/ui/FormField";
+import { ConsentCheckbox } from "@/shared/ui/ConsentCheckbox";
 import { useAuth } from "@/features/auth/model/auth-context";
 import { PASSWORD_HINT, validatePassword } from "@/shared/lib/password";
 import {
@@ -23,6 +24,7 @@ type RegisterErrors = {
   phone?: string;
   password?: string;
   confirm?: string;
+  consent?: string;
 };
 
 export default function RegisterPage() {
@@ -33,6 +35,7 @@ export default function RegisterPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [formError, setFormError] = useState("");
   const [pending, setPending] = useState(false);
@@ -76,6 +79,7 @@ export default function RegisterPage() {
         : password !== confirm
           ? "Пароли не совпадают"
           : undefined,
+      consent: consent ? undefined : "Отметьте согласие на обработку персональных данных",
     };
     setErrors(next);
     if (firstError(next)) return;
@@ -86,6 +90,7 @@ export default function RegisterPage() {
       email: email.trim(),
       phone,
       password,
+      personalDataConsent: true,
     });
     setPending(false);
     if (!res.ok) {
@@ -212,6 +217,15 @@ export default function RegisterPage() {
           <FieldError id="register-confirm-error" message={errors.confirm} />
         </div>
         <p id="register-password-hint" className="text-xs text-text-secondary">{PASSWORD_HINT}</p>
+        <ConsentCheckbox
+          id="register-consent"
+          checked={consent}
+          onChange={(value) => {
+            setConsent(value);
+            clearError("consent");
+          }}
+          error={errors.consent}
+        />
         {formError && <p className="text-sm text-red-600">{formError}</p>}
         <Button type="submit" fullWidth size="lg" disabled={pending}>
           {pending ? "Регистрация…" : "Создать аккаунт"}

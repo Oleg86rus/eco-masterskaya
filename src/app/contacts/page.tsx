@@ -15,6 +15,7 @@ import {
   validateContactName,
   validatePhone,
 } from "@/shared/lib/field-validation";
+import { ConsentCheckbox } from "@/shared/ui/ConsentCheckbox";
 
 export default function ContactsPage() {
   const [name, setName] = useState("");
@@ -22,7 +23,8 @@ export default function ContactsPage() {
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "ok" | "err">("idle");
   const [info, setInfo] = useState("");
-  const [fieldErrors, setFieldErrors] = useState<{ name?: string; phone?: string }>({});
+  const [fieldErrors, setFieldErrors] = useState<{ name?: string; phone?: string; consent?: string }>({});
+  const [consent, setConsent] = useState(false);
   const [pending, setPending] = useState(false);
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -32,6 +34,7 @@ export default function ContactsPage() {
     const next = {
       name: validateContactName(name) ?? undefined,
       phone: validatePhone(phone) ?? undefined,
+      consent: consent ? undefined : "Отметьте согласие на обработку персональных данных",
     };
     setFieldErrors(next);
     if (firstError(next)) return;
@@ -41,12 +44,14 @@ export default function ContactsPage() {
         name: name.trim(),
         phone,
         message: message.trim() || DEFAULT_CONTACT_MESSAGE,
+        personalDataConsent: true,
       });
       setStatus("ok");
       setInfo(res.message || "Заявка отправлена");
       setName("");
       setPhone("");
       setMessage("");
+      setConsent(false);
     } catch (err) {
       const message = err instanceof ApiError ? err.message : "Не удалось отправить. Проверьте API.";
       if (message === "Укажите имя и телефон") {
@@ -199,6 +204,15 @@ export default function ContactsPage() {
               rows={4}
               className="w-full px-4 py-3 rounded-[12px] border border-border bg-cream focus:outline-none focus:border-primary resize-none min-w-0"
             />
+            <ConsentCheckbox
+              id="contact-consent"
+              checked={consent}
+              onChange={(value) => {
+                setConsent(value);
+                setFieldErrors((prev) => ({ ...prev, consent: undefined }));
+              }}
+              error={fieldErrors.consent}
+            />
             {status === "ok" && <p className="text-sm text-primary">{info}</p>}
             {status === "err" && <p className="text-sm text-red-600">{info}</p>}
             <Button type="submit" fullWidth size="lg" disabled={pending}>
@@ -206,7 +220,7 @@ export default function ContactsPage() {
             </Button>
           </form>
           <p className="text-xs text-text-secondary mt-3">
-            Заявка уходит на сервер и в Telegram (если бот настроен в server/.env).
+            Заявка сохраняется на сервере и, если уведомления настроены, уходит в Telegram и MAX.
           </p>
         </div>
       </div>
