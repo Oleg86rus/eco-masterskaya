@@ -1,8 +1,15 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { notFound } from "next/navigation";
 import ProductPageClient from "./ProductPageClient";
+import {
+  isStaticParamPlaceholder,
+  productStaticParams,
+} from "@/shared/lib/static-params";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+type Props = {
+  params: Promise<{ category: string; slug: string }>;
+};
 
 async function DynamicMarker() {
   await connection();
@@ -10,26 +17,13 @@ async function DynamicMarker() {
 }
 
 export async function generateStaticParams() {
-  try {
-    const res = await fetch(`${API}/products`);
-    if (!res.ok) return [];
-    const products = (await res.json()) as {
-      slug: string;
-      category?: { slug?: string } | string;
-    }[];
-    return products
-      .map((product) => {
-        const category =
-          typeof product.category === "object" ? product.category?.slug : "";
-        return category ? { category, slug: product.slug } : null;
-      })
-      .filter((item): item is { category: string; slug: string } => Boolean(item));
-  } catch {
-    return [];
-  }
+  return productStaticParams();
 }
 
-export default function ProductPage() {
+export default async function ProductPage({ params }: Props) {
+  const { category, slug } = await params;
+  if (isStaticParamPlaceholder(category, slug)) notFound();
+
   return (
     <>
       <ProductPageClient />

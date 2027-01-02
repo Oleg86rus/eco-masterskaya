@@ -1,8 +1,15 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { notFound } from "next/navigation";
 import BanyaServicePageClient from "./BanyaServicePageClient";
+import {
+  banyaStaticParams,
+  isStaticParamPlaceholder,
+} from "@/shared/lib/static-params";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+type Props = {
+  params: Promise<{ slug: string }>;
+};
 
 async function DynamicMarker() {
   await connection();
@@ -10,17 +17,13 @@ async function DynamicMarker() {
 }
 
 export async function generateStaticParams() {
-  try {
-    const res = await fetch(`${API}/banya`);
-    if (!res.ok) return [];
-    const services = (await res.json()) as { slug: string }[];
-    return services.map((service) => ({ slug: service.slug }));
-  } catch {
-    return [];
-  }
+  return banyaStaticParams();
 }
 
-export default function BanyaServicePage() {
+export default async function BanyaServicePage({ params }: Props) {
+  const { slug } = await params;
+  if (isStaticParamPlaceholder(slug)) notFound();
+
   return (
     <>
       <BanyaServicePageClient />
