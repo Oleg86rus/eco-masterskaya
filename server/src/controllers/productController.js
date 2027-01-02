@@ -23,13 +23,26 @@ const PRODUCT_FIELDS = [
 ];
 const VARIANT_FIELDS = ["volume", "weight", "unit", "price", "sku", "stock", "inStock", "isActive"];
 
+function variantId(value) {
+  const id = typeof value === "string" ? value : value && typeof value.toString === "function" ? String(value) : "";
+  if (mongoose.Types.ObjectId.isValid(id) && String(new mongoose.Types.ObjectId(id)) === id) return id;
+  return "";
+}
+
+function pickVariant(variant) {
+  const next = pick(variant, VARIANT_FIELDS);
+  const id = variantId(variant && variant._id);
+  if (id) next._id = id;
+  return next;
+}
+
 function withDiscount(body) {
   const next = pick(body, PRODUCT_FIELDS);
   const discount = readDiscount(next);
   if (discount !== undefined) next.discountPercent = discount;
   delete next.discount;
   if (Array.isArray(next.variants)) {
-    next.variants = next.variants.map((variant) => pick(variant, VARIANT_FIELDS));
+    next.variants = next.variants.map((variant) => pickVariant(variant));
   }
   if (Array.isArray(next.images)) {
     next.images = next.images.map((url) => String(url || "").slice(0, 500)).filter(Boolean);
@@ -138,7 +151,7 @@ async function addVariant(req, res) {
   try {
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ message: "Товар не найден" });
-    product.variants.push(pick(req.body, VARIANT_FIELDS));
+    product.variants.push(pickVariant(req.body));
     await product.save();
     res.status(201).json(product);
   } catch (e) {
@@ -183,4 +196,5 @@ module.exports = {
   addVariant,
   updateVariant,
   removeVariant,
+  pickVariant,
 };

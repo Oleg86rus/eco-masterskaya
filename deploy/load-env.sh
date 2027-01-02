@@ -37,6 +37,11 @@ read_env_value() {
       key="${line%%=*}"
       if [ "$key" = "$want" ]; then
         val="${line#*=}"
+        if [[ "$val" =~ ^\".*\"$ ]]; then
+          val="${val:1:${#val}-2}"
+        elif [[ "$val" =~ ^\'.*\'$ ]]; then
+          val="${val:1:${#val}-2}"
+        fi
         printf '%s' "$val"
         return 0
       fi

@@ -9,6 +9,7 @@ const { parseCookies, originAllowed } = require("./lib/session");
 const { sanitizeOrder, parseQuantity } = require("./lib/orderView");
 const { validatePassword } = require("./lib/password");
 const { canUseCustomerDiscount } = require("./controllers/orderController");
+const { pickVariant } = require("./controllers/productController");
 
 assert.ok(jwtSecretProblem(""));
 assert.ok(jwtSecretProblem("short"));
@@ -20,6 +21,9 @@ assert.equal(asQueryString({ $ne: "x" }), "");
 assert.equal(asQueryString("oils"), "oils");
 assert.equal(escapeRegex("a+b"), "a\\+b");
 assert.deepEqual(pick({ name: "x", role: "admin" }, ["name"]), { name: "x" });
+assert.equal(pickVariant({ _id: "64b7f0c2a1b2c3d4e5f60718", price: 100, role: "admin" })._id, "64b7f0c2a1b2c3d4e5f60718");
+assert.equal(pickVariant({ _id: { $ne: "x" }, price: 100 })._id, undefined);
+assert.equal(pickVariant({ price: 100 }).role, undefined);
 
 assert.equal(parseCookies("eco_session=abc; other=1").eco_session, "abc");
 assert.equal(parseQuantity(2), 2);
