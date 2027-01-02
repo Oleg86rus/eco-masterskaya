@@ -28,11 +28,33 @@ if ! command -v pm2 >/dev/null 2>&1; then
   exit 1
 fi
 
-set -a
-# NEXT_PUBLIC_* нужны на этапе next build.
+# NEXT_PUBLIC_* нужны на этапе next build. Значения .env не выполняются как shell.
 # shellcheck disable=SC1091
-source .env
-set +a
+source "$(dirname "$0")/load-env.sh"
+load_env_file .env
+load_env_file server/.env
+
+jwt_secret="${JWT_SECRET:-}"
+if ! jwt_secret_problem "$jwt_secret"; then
+  exit 1
+fi
+case "${MONGODB_URI:-}" in
+  mongodb+srv://*)
+    echo "mongodb+srv:// сейчас не включайте, пока драйвер не обновлён и строка не проверена."
+    ;;
+esac
+case "${SITE_URL:-}" in
+  http://*)
+    echo "Предупреждение: SITE_URL пока HTTP. До HTTPS cookie и вход идут без шифрования."
+    ;;
+esac
+if [ "${SEED:-0}" = "1" ]; then
+  seed_password="${SEED_ADMIN_PASSWORD:-}"
+  if [ -z "$seed_password" ] || [ "$seed_password" = "замените" ] || [ "${#seed_password}" -lt 12 ]; then
+    echo "Для сида задайте SEED_ADMIN_PASSWORD не короче 12 символов."
+    exit 1
+  fi
+fi
 
 echo "→ Зависимости API"
 npm ci --omit=dev --prefix server

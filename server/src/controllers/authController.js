@@ -4,10 +4,13 @@ const { signToken } = require("../middleware/auth");
 const { validatePassword, normalizeEmail, isValidEmail, validateRegisterName } = require("../lib/password");
 const { isValidPhone, formatPhone, normalizePhone } = require("../lib/phone");
 const { sendPasswordResetEmail } = require("../services/mail");
+const { setSessionCookie, clearSessionCookie } = require("../lib/session");
+const { sendError } = require("../lib/http");
 
 const RESET_TTL_MS = 60 * 60 * 1000;
 const GENERIC_RESET_MESSAGE =
   "Если аккаунт с таким email существует, мы отправили ссылку для восстановления пароля.";
+const GENERIC_REGISTER_MESSAGE = "Не удалось зарегистрироваться. Проверьте данные или войдите.";
 
 function hashToken(token) {
   return crypto.createHash("sha256").update(token).digest("hex");
@@ -20,6 +23,12 @@ function clientBaseUrl() {
     .replace(/\/$/, "")
     .replaceAll("www.xn----8sbatwdlowicj0lrb.xn--p1ai", "www.эко-мастерская.рф")
     .replaceAll("xn----8sbatwdlowicj0lrb.xn--p1ai", "эко-мастерская.рф");
+}
+
+function issueSession(req, res, user, status = 200) {
+  const token = signToken(user);
+  setSessionCookie(res, token, req);
+  res.status(status).json({ user: user.toPublic() });
 }
 
 async function register(req, res) {
@@ -44,7 +53,7 @@ async function register(req, res) {
     if (passwordError) return res.status(400).json({ message: passwordError });
 
     const exists = await User.findOne({ email });
-    if (exists) return res.status(409).json({ message: "Email уже зарегистрирован" });
+    if (exists) return res.status(400).json({ message: GENERIC_REGISTER_MESSAGE });
 
     const user = await User.create({
       email,
@@ -53,13 +62,12 @@ async function register(req, res) {
       phone: phone ? formatPhone(normalizePhone(phone)) : "",
       role: "customer",
     });
-    const token = signToken(user);
-    res.status(201).json({ token, user: user.toPublic() });
+    issueSession(req, res, user, 201);
   } catch (e) {
     if (e?.code === 11000) {
-      return res.status(409).json({ message: "Email уже зарегистрирован" });
+      return res.status(400).json({ message: GENERIC_REGISTER_MESSAGE });
     }
-    res.status(500).json({ message: "Не удалось зарегистрироваться" });
+    sendError(res, e, "Не удалось зарегистрироваться");
   }
 }
 
@@ -77,15 +85,27 @@ async function login(req, res) {
     if (!user.isActive) {
       return res.status(403).json({ message: "Аккаунт заблокирован" });
     }
-    const token = signToken(user);
-    res.json({ token, user: user.toPublic() });
+    issueSession(req, res, user);
   } catch (e) {
-    res.status(500).json({ message: "Не удалось войти" });
+    sendError(res, e, "Не удалось войти");
   }
 }
 
 async function me(req, res) {
   res.json({ user: req.user.toPublic() });
+}
+
+async function logout(req, res) {
+  try {
+    if (req.user) {
+      await User.updateOne({ _id: req.user._id }, { $inc: { sessionVersion: 1 } });
+    }
+    clearSessionCookie(res, req);
+    res.json({ message: "Вы вышли" });
+  } catch (e) {
+    clearSessionCookie(res, req);
+    sendError(res, e, "Не удалось выйти");
+  }
 }
 
 async function forgotPassword(req, res) {
@@ -108,32 +128,20 @@ async function forgotPassword(req, res) {
         }
       );
 
-      const resetUrl = `${clientBaseUrl()}/reset-password?token=${rawToken}`;
+      const resetUrl = `${clientBaseUrl()}/reset-password#token=${rawToken}`;
       try {
         const mail = await sendPasswordResetEmail(user.email, resetUrl);
         if (!mail.sent) {
-          if (process.env.NODE_ENV !== "production") {
-            console.warn("[auth] SMTP не настроен, ссылка восстановления:", resetUrl);
-            payload.resetUrl = resetUrl;
-            payload.delivery = "smtp_not_configured";
-          } else {
-            console.warn("[auth] SMTP не настроен, письмо восстановления не отправлено");
-          }
-        } else {
-          payload.delivery = "email";
+          console.warn("[auth] SMTP не настроен, письмо восстановления не отправлено");
         }
       } catch (mailError) {
         console.error("[auth] не удалось отправить письмо восстановления:", mailError.message);
-        if (process.env.NODE_ENV !== "production") {
-          payload.resetUrl = resetUrl;
-          payload.delivery = "send_failed";
-        }
       }
     }
 
     res.json(payload);
   } catch (e) {
-    res.status(500).json({ message: "Не удалось начать восстановление пароля" });
+    sendError(res, e, "Не удалось начать восстановление пароля");
   }
 }
 
@@ -157,11 +165,12 @@ async function resetPassword(req, res) {
     user.password = password;
     user.passwordResetTokenHash = undefined;
     user.passwordResetExpires = undefined;
+    user.sessionVersion = (Number(user.sessionVersion) || 0) + 1;
     await user.save();
 
     res.json({ message: "Пароль обновлён. Теперь можно войти." });
   } catch (e) {
-    res.status(500).json({ message: "Не удалось обновить пароль" });
+    sendError(res, e, "Не удалось обновить пароль");
   }
 }
 
@@ -186,13 +195,13 @@ async function changePassword(req, res) {
     user.password = newPassword;
     user.passwordResetTokenHash = undefined;
     user.passwordResetExpires = undefined;
+    user.sessionVersion = (Number(user.sessionVersion) || 0) + 1;
     await user.save();
 
-    const token = signToken(user);
-    res.json({ message: "Пароль обновлён", token, user: user.toPublic() });
+    issueSession(req, res, user);
   } catch (e) {
-    res.status(500).json({ message: "Не удалось сменить пароль" });
+    sendError(res, e, "Не удалось сменить пароль");
   }
 }
 
-module.exports = { register, login, me, forgotPassword, resetPassword, changePassword };
+module.exports = { register, login, me, logout, forgotPassword, resetPassword, changePassword };

@@ -34,6 +34,11 @@ async function seed() {
   if (!password) {
     throw new Error("Укажите SEED_ADMIN_PASSWORD в .env");
   }
+  const { validatePassword } = require("./lib/password");
+  const passwordError = validatePassword(password);
+  if (passwordError || password.length < 12) {
+    throw new Error("SEED_ADMIN_PASSWORD должен быть не короче 12 символов, содержать букву и цифру и не быть простым");
+  }
 
   let admin = await User.findOne({ email });
   if (!admin) {

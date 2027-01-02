@@ -4,10 +4,12 @@ const CostSettings = require("../models/CostSettings");
 const Product = require("../models/Product");
 const BanyaService = require("../models/BanyaService");
 const { normalizePhone, isValidPhone, formatPhone } = require("../lib/phone");
+const { asQueryString } = require("../lib/query");
+const { sendError } = require("../lib/http");
 
 const DEFAULT_VOLUMES = CostSettings.DEFAULT_VOLUMES || [10, 30, 50, 100, 200, 250, 330, 500];
 
-async function upsertCustomer({ name, phone, city, notes, user, overwriteExisting = false }) {
+async function upsertCustomer({ name, phone, city, notes, user, attachUser = false, overwriteExisting = false }) {
   if (!isValidPhone(phone)) {
     const err = new Error("Укажите телефон в формате +7 900 000-00-00");
     err.status = 400;
@@ -18,12 +20,12 @@ async function upsertCustomer({ name, phone, city, notes, user, overwriteExistin
   let customer = await Customer.findOne({ phoneNorm });
   if (!customer) {
     customer = await Customer.create({
-      name: name.trim(),
+      name: String(name || "").trim(),
       phone: pretty,
       phoneNorm,
       city: city || "",
       notes: notes || "",
-      user,
+      user: attachUser ? user : undefined,
     });
     return customer;
   }
@@ -39,7 +41,7 @@ async function upsertCustomer({ name, phone, city, notes, user, overwriteExistin
     customer.city = city;
     changed = true;
   }
-  if (user && !customer.user) {
+  if (attachUser && user && !customer.user) {
     customer.user = user;
     changed = true;
   }
@@ -48,7 +50,7 @@ async function upsertCustomer({ name, phone, city, notes, user, overwriteExistin
 }
 
 async function listCustomers(req, res) {
-  const q = (req.query.q || "").toLowerCase();
+  const q = asQueryString(req.query.q, 80).toLowerCase();
   const all = await Customer.find().sort({ name: 1 });
   const list = q
     ? all.filter((c) => [c.name, c.phone, c.city].join(" ").toLowerCase().includes(q))
@@ -73,14 +75,20 @@ async function saveCustomer(req, res) {
       await customer.save();
       return res.json(customer);
     }
-    const customer = await upsertCustomer({ ...req.body, overwriteExisting: true });
+    const customer = await upsertCustomer({
+      name: req.body.name,
+      phone: req.body.phone,
+      city: req.body.city,
+      notes: req.body.notes,
+      overwriteExisting: true,
+    });
     if (req.body.discount !== undefined) {
       customer.discount = clampPercent(req.body.discount);
       await customer.save();
     }
     res.json(customer);
   } catch (e) {
-    res.status(e.status || 400).json({ message: e.message });
+    sendError(res, e, "Не удалось сохранить клиента", e.status || 400);
   }
 }
 
@@ -119,7 +127,7 @@ async function saveMaterial(req, res) {
     );
     res.json(item);
   } catch (e) {
-    res.status(400).json({ message: e.message });
+    sendError(res, e, "Не удалось сохранить сырьё", e.status || 400);
   }
 }
 
@@ -129,7 +137,7 @@ async function deleteMaterial(req, res) {
     if (!item) return res.status(404).json({ message: "Сырьё не найдено" });
     res.json({ ok: true, id: item._id });
   } catch (e) {
-    res.status(400).json({ message: e.message });
+    sendError(res, e, "Не удалось удалить сырьё", e.status || 400);
   }
 }
 
@@ -257,7 +265,7 @@ async function getCostSettings(req, res) {
     const doc = await getOrCreateSettings();
     res.json(serializeSettings(doc));
   } catch (e) {
-    res.status(400).json({ message: e.message });
+    sendError(res, e, "Не удалось загрузить настройки", e.status || 400);
   }
 }
 
@@ -285,7 +293,7 @@ async function saveCostSettings(req, res) {
     await doc.save();
     res.json(serializeSettings(doc));
   } catch (e) {
-    res.status(400).json({ message: e.message });
+    sendError(res, e, "Не удалось сохранить настройки", e.status || 400);
   }
 }
 
@@ -294,10 +302,10 @@ async function calculate(req, res) {
     const m = await Material.findById(req.params.id);
     if (!m) return res.status(404).json({ message: "Сырьё не найдено" });
     const settings = await getOrCreateSettings();
-    const ml = Number(req.query.ml) || 100;
+    const ml = Number(asQueryString(req.query.ml, 8)) || 100;
     res.json(calcPrice(m, ml, settings));
   } catch (e) {
-    res.status(e.status || 400).json({ message: e.message });
+    sendError(res, e, "Не удалось рассчитать цену", e.status || 400);
   }
 }
 

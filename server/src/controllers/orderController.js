@@ -2,61 +2,114 @@ const { notifyAll, formatOrderText } = require("../services/notify");
 const Order = require("../models/Order");
 const Product = require("../models/Product");
 const BanyaService = require("../models/BanyaService");
-const { isValidPhone } = require("../lib/phone");
+const { isValidPhone, normalizePhone } = require("../lib/phone");
 const { applyDiscount, applyServiceDiscount } = require("../lib/discount");
 const { upsertCustomer } = require("./crmController");
+const { asQueryString, isStaff } = require("../lib/query");
+const { sanitizeOrder, clip, parseQuantity } = require("../lib/orderView");
+const { sendError } = require("../lib/http");
 
-async function resolveItemPrice(item) {
+const MAX_ITEMS = 40;
+
+function fail(message, status = 400) {
+  const err = new Error(message);
+  err.status = status;
+  throw err;
+}
+
+function variantLabel(variant) {
+  if (!variant) return "";
+  if (variant.unit === "g" && variant.weight) return `${variant.weight} г`;
+  if (variant.volume) return `${variant.volume} мл`;
+  if (variant.weight) return `${variant.weight} г`;
+  return "";
+}
+
+async function resolveItem(item) {
+  const quantity = parseQuantity(item?.quantity);
+  if (!quantity) fail("Количество должно быть целым числом от 1 до 99");
+
   if (item.type === "service" || item.service) {
     const service = await BanyaService.findById(item.service);
-    if (!service || service.isActive === false) {
-      const err = new Error("Услуга недоступна");
-      err.status = 400;
-      throw err;
-    }
-    return applyServiceDiscount(service).current;
+    if (!service || service.isActive === false) fail("Услуга недоступна");
+    return {
+      type: "service",
+      service: service._id,
+      name: service.name,
+      variantLabel: "",
+      price: applyServiceDiscount(service).current,
+      quantity,
+      status: "new",
+    };
   }
 
   const product = await Product.findById(item.product);
-  if (!product || product.isActive === false) {
-    const err = new Error("Товар недоступен");
-    err.status = 400;
-    throw err;
-  }
-  if (product.inStock === false) {
-    const err = new Error("Товар временно отсутствует");
-    err.status = 400;
-    throw err;
-  }
+  if (!product || product.isActive === false) fail("Товар недоступен");
+  if (product.inStock === false) fail("Товар временно отсутствует");
 
-  let base = 0;
+  let price = 0;
+  let label = "";
+  let variantId;
   if (item.variantId) {
     const variant = product.variants.id(item.variantId);
-    if (!variant) {
-      const err = new Error("Вариант товара не найден");
-      err.status = 400;
-      throw err;
-    }
-    if (variant.inStock === false) {
-      const err = new Error("Этот объём временно отсутствует");
-      err.status = 400;
-      throw err;
-    }
-    base = variant.price;
+    if (!variant) fail("Вариант товара не найден");
+    if (variant.inStock === false || variant.isActive === false) fail("Этот объём временно отсутствует");
+    price = applyDiscount(variant.price, product.discountPercent).current;
+    label = variantLabel(variant);
+    variantId = variant._id;
   } else if (product.fixedPrice) {
-    base = product.fixedPrice;
+    price = applyDiscount(product.fixedPrice, product.discountPercent).current;
   } else {
-    const err = new Error("Не выбран вариант товара");
-    err.status = 400;
-    throw err;
+    fail("Не выбран вариант товара");
   }
-  return applyDiscount(base, product.discountPercent).current;
+
+  return {
+    type: "product",
+    product: product._id,
+    variantId,
+    name: product.name,
+    variantLabel: label,
+    price,
+    quantity,
+    status: "new",
+  };
+}
+
+function phonesMatch(left, right) {
+  const a = normalizePhone(left);
+  const b = normalizePhone(right);
+  return Boolean(a && b && a === b);
+}
+
+function canUseCustomerDiscount(req, customer, orderPhone) {
+  const discount = Math.min(100, Math.max(0, Number(customer.discount) || 0));
+  if (!discount) return 0;
+  if (isStaff(req.user)) return discount;
+  if (!req.user) return 0;
+  if (!phonesMatch(req.user.phone, orderPhone)) return 0;
+  if (customer.user && String(customer.user) !== String(req.user._id)) return 0;
+  return discount;
+}
+
+async function mapOrderItems(items) {
+  if (!Array.isArray(items) || items.length === 0) fail("items[] обязателен");
+  if (items.length > MAX_ITEMS) fail(`В заказе не больше ${MAX_ITEMS} позиций`);
+  const mapped = [];
+  for (const item of items) mapped.push(await resolveItem(item));
+  return mapped;
 }
 
 async function create(req, res) {
   try {
-    const { customerName, customerPhone, customerEmail, items, comment } = req.body;
-    if (!customerName || !customerPhone || !Array.isArray(items) || items.length === 0) {
+    const customerName = clip(req.body.customerName, 80);
+    const customerPhone = String(req.body.customerPhone || "").trim();
+    const customerEmail = clip(req.body.customerEmail, 120);
+    const comment = clip(req.body.comment, 1000);
+    const source = clip(req.body.source, 40) || "Сайт";
+    const due = clip(req.body.due, 40);
+    const delivery = clip(req.body.delivery, 40) || "Самовывоз";
+
+    if (!customerName || !customerPhone || !Array.isArray(req.body.items) || req.body.items.length === 0) {
       return res.status(400).json({
         message: "customerName, customerPhone и items[] обязательны",
       });
@@ -65,67 +118,60 @@ async function create(req, res) {
       return res.status(400).json({ message: "Укажите телефон в формате +7 900 000-00-00" });
     }
 
-    const mappedItems = [];
-    for (const i of items) {
-      mappedItems.push({
-        type: i.type,
-        product: i.product || undefined,
-        service: i.service || undefined,
-        variantId: i.variantId || undefined,
-        name: i.name,
-        variantLabel: i.variantLabel || "",
-        price: await resolveItemPrice(i),
-        quantity: Number(i.quantity) || 1,
-        status: "new",
-      });
-    }
-    const total = mappedItems.reduce((s, i) => s + i.price * i.quantity, 0);
+    const mappedItems = await mapOrderItems(req.body.items);
+    const attachUser = Boolean(req.user && phonesMatch(req.user.phone, customerPhone) && !isStaff(req.user));
     const customer = await upsertCustomer({
       name: customerName,
       phone: customerPhone,
-      user: req.user?._id,
+      user: attachUser ? req.user._id : undefined,
+      attachUser,
     });
-    const discountPercent = Math.min(100, Math.max(0, Number(customer.discount) || 0));
+    const discountPercent = canUseCustomerDiscount(req, customer, customerPhone);
+    const total = mappedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
     const order = await Order.create({
       user: req.user?._id,
       customer: customer._id,
-      customerName: String(customerName).trim(),
+      customerName,
       customerPhone: customer.phone,
       customerEmail: customerEmail || req.user?.email || "",
       items: mappedItems,
       subtotal: total,
       discountPercent,
       total,
-      comment: comment || "",
+      comment,
       status: "new",
       crmStatus: "Новое обращение",
-      source: req.body.source || "Сайт",
-      due: req.body.due || "",
-      delivery: req.body.delivery || "Самовывоз",
+      source,
+      due,
+      delivery,
     });
 
-    // Уведомление в Telegram (не блокирует ответ при ошибке бота)
     try {
       await notifyAll(formatOrderText(order));
     } catch (err) {
       console.error("[order] notify failed:", err.message);
     }
 
-    res.status(201).json(order);
+    res.status(201).json(sanitizeOrder(order, req.user));
   } catch (e) {
-    res.status(400).json({ message: e.message });
+    sendError(res, e, "Не удалось создать заказ", e.status || 400);
   }
 }
 
-/** Список заказов: admin — все, customer — свои */
 async function list(req, res) {
   try {
     const filter = {};
     if (req.user.role === "customer") {
       filter.user = req.user._id;
     }
-    if (req.query.status) filter.status = req.query.status;
+    const status = asQueryString(req.query.status, 40);
+    if (status) {
+      if (!Order.ORDER_STATUSES.includes(status)) {
+        return res.status(400).json({ message: "Некорректный статус" });
+      }
+      filter.status = status;
+    }
 
     const orders = await Order.find(filter)
       .populate("user", "name email phone")
@@ -133,9 +179,9 @@ async function list(req, res) {
       .populate("items.service", "name slug")
       .sort({ createdAt: -1 });
 
-    res.json(orders);
+    res.json(orders.map((order) => sanitizeOrder(order, req.user)));
   } catch (e) {
-    res.status(500).json({ message: e.message });
+    sendError(res, e, "Не удалось загрузить заказы");
   }
 }
 
@@ -153,16 +199,15 @@ async function getOne(req, res) {
       return res.status(403).json({ message: "Нет доступа к этому заказу" });
     }
 
-    res.json(order);
+    res.json(sanitizeOrder(order, req.user));
   } catch (e) {
-    res.status(500).json({ message: e.message });
+    sendError(res, e, "Не удалось загрузить заказ");
   }
 }
 
-/** Сменить общий статус заказа */
 async function updateStatus(req, res) {
   try {
-    const { status, adminNote } = req.body;
+    const status = typeof req.body.status === "string" ? req.body.status : "";
     if (!Order.ORDER_STATUSES.includes(status)) {
       return res.status(400).json({
         message: `status должен быть одним из: ${Order.ORDER_STATUSES.join(", ")}`,
@@ -172,7 +217,7 @@ async function updateStatus(req, res) {
     if (!order) return res.status(404).json({ message: "Заказ не найден" });
 
     order.status = status;
-    if (adminNote !== undefined) order.adminNote = adminNote;
+    if (req.body.adminNote !== undefined) order.adminNote = clip(req.body.adminNote, 1000);
 
     order.items.forEach((item) => {
       item.status = status;
@@ -181,18 +226,13 @@ async function updateStatus(req, res) {
     await order.save();
     res.json(order);
   } catch (e) {
-    res.status(400).json({ message: e.message });
+    sendError(res, e, "Не удалось обновить статус", e.status || 400);
   }
 }
 
-/**
- * Сменить статус ОДНОЙ позиции в заказе
- * PATCH /api/orders/:id/items/:itemId/status
- * body: { status, statusNote? }
- */
 async function updateItemStatus(req, res) {
   try {
-    const { status, statusNote } = req.body;
+    const status = typeof req.body.status === "string" ? req.body.status : "";
     if (!Order.ITEM_STATUSES.includes(status)) {
       return res.status(400).json({
         message: `status должен быть одним из: ${Order.ITEM_STATUSES.join(", ")}`,
@@ -206,44 +246,38 @@ async function updateItemStatus(req, res) {
     if (!item) return res.status(404).json({ message: "Позиция не найдена" });
 
     item.status = status;
-    if (statusNote !== undefined) item.statusNote = statusNote;
+    if (req.body.statusNote !== undefined) item.statusNote = clip(req.body.statusNote, 500);
 
-    // Авто-обновление общего статуса заказа по позициям
-    const statuses = order.items.map((i) => i.status);
-    if (statuses.every((s) => s === "cancelled")) order.status = "cancelled";
-    else if (statuses.every((s) => s === "done" || s === "cancelled")) order.status = "done";
-    else if (statuses.some((s) => s === "processing" || s === "ready")) order.status = "processing";
-    else if (statuses.some((s) => s === "confirmed")) order.status = "confirmed";
+    const statuses = order.items.map((entry) => entry.status);
+    if (statuses.every((value) => value === "cancelled")) order.status = "cancelled";
+    else if (statuses.every((value) => value === "done" || value === "cancelled")) order.status = "done";
+    else if (statuses.some((value) => value === "processing" || value === "ready")) order.status = "processing";
+    else if (statuses.some((value) => value === "confirmed")) order.status = "confirmed";
 
     await order.save();
     res.json(order);
   } catch (e) {
-    res.status(400).json({ message: e.message });
+    sendError(res, e, "Не удалось обновить позицию", e.status || 400);
   }
 }
 
 async function updateItems(req, res) {
   try {
-    const { items, customerName, customerPhone, source } = req.body;
-    if (!Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ message: "items[] обязателен" });
-    }
     const order = await Order.findById(req.params.id);
     if (!order) return res.status(404).json({ message: "Заказ не найден" });
 
-    order.items = items.map((i) => ({
-      type: i.type,
-      product: i.product || undefined,
-      service: i.service || undefined,
-      variantId: i.variantId || undefined,
-      name: i.name,
-      variantLabel: i.variantLabel || "",
-      price: Number(i.price) || 0,
-      quantity: Number(i.quantity) || 1,
-      status: i.status || "new",
-    }));
-    const nextPhone = customerPhone && isValidPhone(customerPhone) ? customerPhone : order.customerPhone;
-    const nextName = customerName || order.customerName;
+    const previousStatus = new Map(order.items.map((item) => [String(item._id), item.status]));
+    const mapped = await mapOrderItems(req.body.items);
+    order.items = mapped.map((item, index) => {
+      const prev = req.body.items[index]?._id ? previousStatus.get(String(req.body.items[index]._id)) : null;
+      return { ...item, status: prev || "new" };
+    });
+
+    const nextPhone =
+      req.body.customerPhone && isValidPhone(req.body.customerPhone)
+        ? req.body.customerPhone
+        : order.customerPhone;
+    const nextName = clip(req.body.customerName, 80) || order.customerName;
     const customer = await upsertCustomer({
       name: nextName,
       phone: nextPhone,
@@ -253,11 +287,13 @@ async function updateItems(req, res) {
     order.customerName = customer.name;
     order.customerPhone = customer.phone;
     order.discountPercent = Math.min(100, Math.max(0, Number(customer.discount) || 0));
-    if (source) order.source = source;
+    if (typeof req.body.source === "string" && req.body.source.trim()) {
+      order.source = clip(req.body.source, 40);
+    }
     await order.save();
     res.json(order);
   } catch (e) {
-    res.status(400).json({ message: e.message });
+    sendError(res, e, "Не удалось обновить заказ", e.status || 400);
   }
 }
 
@@ -267,7 +303,7 @@ async function remove(req, res) {
     if (!order) return res.status(404).json({ message: "Заказ не найден" });
     res.json({ message: "Удалено", id: order._id });
   } catch (e) {
-    res.status(500).json({ message: e.message });
+    sendError(res, e, "Не удалось удалить заказ");
   }
 }
 
@@ -279,4 +315,5 @@ module.exports = {
   updateItemStatus,
   updateItems,
   remove,
+  canUseCustomerDiscount,
 };

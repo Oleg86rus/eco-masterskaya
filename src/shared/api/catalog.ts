@@ -148,13 +148,13 @@ export function updateCategory(id: string, body: Partial<ApiCategory>, token: st
   return api<ApiCategory>(`/categories/${id}`, { method: "PATCH", body, token });
 }
 
-export async function uploadImage(file: File, token: string) {
+export async function uploadImage(file: File, _token?: string) {
   const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
   const form = new FormData();
   form.append("file", file);
   const res = await fetch(`${API_URL}/upload`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
+    credentials: "include",
     body: form,
   });
   const data = await res.json();

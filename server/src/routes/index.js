@@ -29,23 +29,41 @@ const contactLimit = rateLimit({
 });
 
 // ——— Auth ———
+const catalogSearchLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  message: "Слишком много поисковых запросов. Подождите немного.",
+});
+
+function limitCatalogSearch(req, res, next) {
+  const q = req.query && typeof req.query.q === "string" ? req.query.q.trim() : "";
+  if (!q) return next();
+  return catalogSearchLimit(req, res, next);
+}
+const uploadLimit = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  message: "Слишком много загрузок. Подождите немного.",
+});
+
 router.post("/auth/register", authLimit, auth.register);
 router.post("/auth/login", authLimit, auth.login);
 router.post("/auth/forgot-password", authLimit, auth.forgotPassword);
 router.post("/auth/reset-password", authLimit, auth.resetPassword);
 router.get("/auth/me", protect, auth.me);
+router.post("/auth/logout", optionalAuth, auth.logout);
 router.post("/auth/change-password", protect, authLimit, auth.changePassword);
 
 // ——— Categories (public read, admin write) ———
 router.get("/categories", optionalAuth, categories.list);
-router.get("/categories/:id", categories.getOne);
+router.get("/categories/:id", optionalAuth, categories.getOne);
 router.post("/categories", protect, restrictTo("admin", "manager"), categories.create);
 router.patch("/categories/:id", protect, restrictTo("admin", "manager"), categories.update);
 router.delete("/categories/:id", protect, restrictTo("admin"), categories.remove);
 
 // ——— Products ———
-router.get("/products", optionalAuth, products.list);
-router.get("/products/:id", products.getOne);
+router.get("/products", limitCatalogSearch, optionalAuth, products.list);
+router.get("/products/:id", optionalAuth, products.getOne);
 router.post("/products", protect, restrictTo("admin", "manager"), products.create);
 router.patch("/products/:id", protect, restrictTo("admin", "manager"), products.update);
 router.delete("/products/:id", protect, restrictTo("admin"), products.remove);
@@ -65,7 +83,7 @@ router.delete(
 
 // ——— Banya services ———
 router.get("/banya", optionalAuth, banya.list);
-router.get("/banya/:id", banya.getOne);
+router.get("/banya/:id", optionalAuth, banya.getOne);
 router.post("/banya", protect, restrictTo("admin", "manager"), banya.create);
 router.patch("/banya/:id", protect, restrictTo("admin", "manager"), banya.update);
 router.delete("/banya/:id", protect, restrictTo("admin"), banya.remove);
@@ -103,6 +121,7 @@ router.post(
   "/upload",
   protect,
   restrictTo("admin", "manager"),
+  uploadLimit,
   upload.single("file"),
   uploadSingle
 );

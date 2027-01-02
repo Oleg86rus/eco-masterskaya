@@ -1,5 +1,7 @@
 const { notifyAll, formatContactText } = require("../services/notify");
 const { isValidPhone } = require("../lib/phone");
+const { sendError } = require("../lib/http");
+const { clip } = require("../lib/orderView");
 
 const DEFAULT_CONTACT_MESSAGE = "прошу перезвонить для уточнения заказа.";
 
@@ -9,8 +11,10 @@ function letterCount(name) {
 
 async function submitContact(req, res) {
   try {
-    const { name, phone, email, message } = req.body;
-    const trimmedName = String(name || "").trim();
+    const trimmedName = clip(req.body.name, 80);
+    const phone = String(req.body.phone || "").trim().slice(0, 32);
+    const email = clip(req.body.email, 120);
+    const message = clip(req.body.message, 2000) || DEFAULT_CONTACT_MESSAGE;
     if (!trimmedName || !phone) {
       return res.status(400).json({ message: "Укажите имя и телефон" });
     }
@@ -25,7 +29,7 @@ async function submitContact(req, res) {
       name: trimmedName,
       phone,
       email,
-      message: String(message || "").trim() || DEFAULT_CONTACT_MESSAGE,
+      message,
     });
     const results = await notifyAll(text);
     const sent = results.filter((r) => r.ok);
@@ -34,16 +38,15 @@ async function submitContact(req, res) {
     res.status(201).json({
       ok: true,
       notified: sent.length > 0,
-      channels: results,
       message:
         sent.length > 0
-          ? `Заявка отправлена (${sent.map((s) => s.channel).join(", ")})`
+          ? "Заявка отправлена"
           : skipped.length === results.length
-            ? "Заявка принята (мессенджеры не настроены в .env)"
+            ? "Заявка принята"
             : "Заявка принята, но уведомление не доставлено",
     });
   } catch (e) {
-    res.status(500).json({ message: e.message });
+    sendError(res, e, "Не удалось отправить заявку");
   }
 }
 

@@ -1,6 +1,6 @@
 /**
  * HTTP-клиент к backend API.
- * Токен берётся из localStorage (браузер) или передаётся явно.
+ * Сессия передаётся cookie (credentials), а не токеном из localStorage.
  */
 
 const API_URL =
@@ -26,21 +26,16 @@ export async function api<T = unknown>(
   path: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const { method = "GET", body, token, silent } = options;
-
-  let authToken = token;
-  if (authToken === undefined && typeof window !== "undefined") {
-    authToken = localStorage.getItem("eco_token");
-  }
+  const { method = "GET", body, silent } = options;
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
   };
-  if (authToken) headers.Authorization = `Bearer ${authToken}`;
 
   const res = await fetch(`${API_URL}${path}`, {
     method,
     headers,
+    credentials: "include",
     body: body !== undefined ? JSON.stringify(body) : undefined,
     cache: "no-store",
   });

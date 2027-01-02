@@ -9,7 +9,6 @@ export type ApiUser = {
 };
 
 export type AuthResponse = {
-  token: string;
   user: ApiUser;
 };
 
@@ -32,18 +31,19 @@ export function registerApi(payload: {
   });
 }
 
-export function meApi(token: string) {
-  return api<{ user: ApiUser }>("/auth/me", { token });
+export function meApi() {
+  return api<{ user: ApiUser }>("/auth/me");
+}
+
+export function logoutApi() {
+  return api<{ message: string }>("/auth/logout", { method: "POST" });
 }
 
 export function forgotPasswordApi(email: string) {
-  return api<{ message: string; resetUrl?: string; delivery?: string }>(
-    "/auth/forgot-password",
-    {
-      method: "POST",
-      body: { email },
-    }
-  );
+  return api<{ message: string }>("/auth/forgot-password", {
+    method: "POST",
+    body: { email },
+  });
 }
 
 export function resetPasswordApi(token: string, password: string) {
@@ -53,14 +53,9 @@ export function resetPasswordApi(token: string, password: string) {
   });
 }
 
-export function changePasswordApi(
-  token: string,
-  currentPassword: string,
-  newPassword: string
-) {
-  return api<AuthResponse & { message: string }>("/auth/change-password", {
+export function changePasswordApi(currentPassword: string, newPassword: string) {
+  return api<AuthResponse & { message?: string }>("/auth/change-password", {
     method: "POST",
-    token,
     body: { currentPassword, newPassword },
   });
 }

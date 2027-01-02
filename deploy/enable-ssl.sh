@@ -19,10 +19,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if [ -f .env ]; then
-  set -a
   # shellcheck disable=SC1091
-  source .env
-  set +a
+  source "$(dirname "$0")/load-env.sh"
+  load_env_file .env
 fi
 
 MODE="docker"

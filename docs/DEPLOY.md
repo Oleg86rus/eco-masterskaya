@@ -110,7 +110,7 @@ cp server/.env.example server/.env
 | `MONGO_INITDB_ROOT_USERNAME` | `eco` | пользователь MongoDB |
 | `MONGO_INITDB_ROOT_PASSWORD` | случайная строка | пароль MongoDB, `openssl rand -hex 24` |
 | `MONGODB_URI` | `mongodb://eco:пароль@mongo:27017/eco_masterskaya?authSource=admin` | база. В Docker хост называется `mongo` |
-| `JWT_SECRET` | длинная случайная строка | подпись входа |
+| `JWT_SECRET` | случайная строка не короче 32 символов, `openssl rand -hex 32` | подпись входа |
 | `SEED_ADMIN_EMAIL` | ваш email | админ при первом сиде |
 | `SEED_ADMIN_PASSWORD` | свой пароль | пароль админа при первом сиде |
 | `SMTP_*` | почтовый ящик | письма восстановления пароля |
