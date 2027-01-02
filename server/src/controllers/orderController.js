@@ -65,7 +65,9 @@ async function create(req, res) {
     if (!isValidPhone(customerPhone)) {
       return res.status(400).json({ message: "Укажите телефон в формате +7 900 000-00-00" });
     }
-    const staffOrder = req.user && (req.user.role === "admin" || req.user.role === "manager");
+    const staffRole = req.user && (req.user.role === "admin" || req.user.role === "manager");
+    // Корзина всегда присылает personalDataConsent. Заявка из CRM этого поля не содержит.
+    const staffOrder = Boolean(staffRole) && req.body.personalDataConsent === undefined;
     if (!staffOrder && !hasPersonalDataConsent(req.body)) {
       return res.status(400).json({ message: "Нужно отдельное согласие на обработку персональных данных" });
     }
@@ -103,9 +105,9 @@ async function create(req, res) {
       discountPercent,
       total,
       comment: comment || "",
-      ...(staffOrder
-        ? { personalDataConsent: false, consentSource: "staff" }
-        : { ...consentRecord(), consentSource: "site" }),
+      ...(hasPersonalDataConsent(req.body)
+        ? { ...consentRecord(), consentSource: "site" }
+        : { personalDataConsent: false, consentSource: "staff" }),
       status: "new",
       crmStatus: "Новое обращение",
       source: req.body.source || "Сайт",
