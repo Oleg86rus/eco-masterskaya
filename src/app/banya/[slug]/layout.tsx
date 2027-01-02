@@ -6,13 +6,15 @@ import { SITE_NAME, SITE_URL } from "@/shared/lib/seo";
 import { getBanyaServiceImage } from "@/shared/lib/banya-images";
 import { applyServiceDiscount } from "@/shared/lib/discount";
 import { banyaPricePrefix, stripBanyaMarkup } from "@/shared/lib/banya-description";
+import {
+  banyaStaticParams,
+  isStaticParamPlaceholder,
+} from "@/shared/lib/static-params";
 
 type Props = {
   params: Promise<{ slug: string }>;
   children: React.ReactNode;
 };
-
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 
 async function DynamicMarker() {
   await connection();
@@ -20,19 +22,15 @@ async function DynamicMarker() {
 }
 
 export async function generateStaticParams() {
-  try {
-    const res = await fetch(`${API}/banya`);
-    if (!res.ok) return [];
-    const services = (await res.json()) as { slug: string }[];
-    return services.map((service) => ({ slug: service.slug }));
-  } catch {
-    return [];
-  }
+  return banyaStaticParams();
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   "use cache";
   const { slug } = await params;
+  if (isStaticParamPlaceholder(slug)) {
+    return { title: "Услуга не найдена", robots: { index: false } };
+  }
   const service = await fetchServiceServer(slug);
 
   if (!service) {

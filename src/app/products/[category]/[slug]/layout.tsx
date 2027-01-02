@@ -11,13 +11,15 @@ import {
   getProductSeoDescription,
 } from "@/shared/lib/product-seo-copy";
 import { SITE_NAME, SITE_URL } from "@/shared/lib/seo";
+import {
+  isStaticParamPlaceholder,
+  productStaticParams,
+} from "@/shared/lib/static-params";
 
 type Props = {
   params: Promise<{ category: string; slug: string }>;
   children: React.ReactNode;
 };
-
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 
 async function DynamicMarker() {
   await connection();
@@ -25,28 +27,18 @@ async function DynamicMarker() {
 }
 
 export async function generateStaticParams() {
-  try {
-    const res = await fetch(`${API}/products`);
-    if (!res.ok) return [];
-    const products = (await res.json()) as {
-      slug: string;
-      category?: { slug?: string } | string;
-    }[];
-    return products
-      .map((product) => {
-        const category =
-          typeof product.category === "object" ? product.category?.slug : "";
-        return category ? { category, slug: product.slug } : null;
-      })
-      .filter((item): item is { category: string; slug: string } => Boolean(item));
-  } catch {
-    return [];
-  }
+  return productStaticParams();
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   "use cache";
   const { category, slug } = await params;
+  if (isStaticParamPlaceholder(category, slug)) {
+    return {
+      title: "Товар не найден",
+      robots: { index: false },
+    };
+  }
   const product = await fetchProductServer(slug);
 
   if (!product) {
